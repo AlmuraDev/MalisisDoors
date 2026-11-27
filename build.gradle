@@ -1,115 +1,75 @@
-buildscript {
-	repositories {
-		mavenCentral()
-		maven {
-			name = 'sonatype-nexus-public'
-			url = 'https://oss.sonatype.org/content/repositories/public/'
-		}
-		maven {
-			name = 'forge-repo'
-			url = 'http://files.minecraftforge.net/maven/'
-		}
-	}
-	dependencies {
-		classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
-	}
+plugins {
+    id 'java-library'
+    // see https://projects.neoforged.net/neoforged/moddevgradle
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
-plugins
-{
-	id "com.matthewprenger.cursegradle" version "1.0.9"
+base {
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
 }
 
-apply plugin: 'net.minecraftforge.gradle.forge'
-
-
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
-version = "1.12.2-7.4.0"
-group = "net.malisis" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
-archivesBaseName = "malisisdoors"
-
-// Extended project information
-ext.projectName = 'MalisisDoors'
-ext.url = 'http://github.com/Ordinastie/MalisisDoors'
-
-dependencies
-{
-	//compile 'net.malisis:malisiscore:1.10.2-4.2.8:dev'
-	compile files('../MalisisCore/build/libs/malisiscore-1.12.2-6.6.0-SNAPSHOT-dev.jar')
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
 }
 
-
-
-minecraft {
-    version = "1.12.2-14.23.5.2838"
-    mappings = "snapshot_20180808"
-    
-	if(file("../../run").exists()) 	{
-		runDir = "../../run/assets"
-	}
-	else {
-		runDir = "assets"
-	}
-	
-	replace '${version}', project.version
-    replaceIn "MalisisDoors.java"
+repositories {
+    mavenCentral()
 }
 
-processResources
-{
-    // replace stuff in mcmod.info, nothing else
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
-                
-        // replace version and mcversion
-        expand 'version':project.version, 'mcversion':project.minecraft.version
+neoForge {
+    version = neoforge_version
+
+    runs {
+        configureEach {
+            ideName = "MalisisDoors ${it.name.capitalize()}"
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        client {
+            client()
+            gameDirectory = project.file('runs/client')
+        }
+        server {
+            server()
+            programArgument('--nogui')
+            gameDirectory = project.file('runs/server')
+        }
     }
-        
-    // copy everything else, thats not the mcmod.info
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'mcmod.info'
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
     }
 }
 
-// JAR manifest configuration
-def commonManifest = {
-		mainAttributes(	"Built-By": "Ordinastie",
-						"Created-By": System.properties['java.vm.version'] + " (" + System.properties['java.vm.vendor'] + ")",
-						"Implementation-Title": name,
-						"Implementation-Version": version,
-						"Implementation-Vendor": url)
-}
-jar.manifest commonManifest
-
-// because the normal output has been made to be obfuscated
-task deobfJar(type: Jar) {
-	manifest commonManifest
-    from sourceSets.main.output
-    from sourceSets.main.allJava
-    classifier = 'dev'
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '10000']
 }
 
-
-
-artifacts {
-    archives deobfJar
+processResources {
+    var expandProps = [
+            'version'                      : version,
+            'mod_id'                       : mod_id,
+            'mod_name'                     : mod_name,
+            'mod_authors'                  : mod_authors,
+            'mod_license'                  : mod_license,
+            'minecraft_version_range'      : minecraft_version_range,
+            'neoforge_version'             : neoforge_version,
+            'neoforge_loader_version_range': neoforge_loader_version_range
+    ]
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand expandProps
+    }
+    inputs.properties(expandProps)
 }
 
-
-if (project.hasProperty('curseapi')) {
-	curseforge {
-		apiKey = curseapi
-		project {
-			id = '223891'
-			releaseType = 'release'
-					
-			addArtifact deobfJar
-			addArtifact sourceJar
-			
-			relations {
-				requiredLibrary 'malisiscore'
-			}
-		}
-	}
+tasks.named('jar', Jar) {
+    manifest {
+        attributes([
+                'Implementation-Title'  : mod_name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : mod_authors
+        ])
+    }
 }

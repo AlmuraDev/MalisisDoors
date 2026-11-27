@@ -1,11 +1,21 @@
-build/*
-bin/*
-.gradle/*
-.project
+# eclipse
+bin
+*.launch
+.settings
+.metadata
 .classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
 *.iml
-.settings/*
-/bin
-gradle.properties
-init.gradle
-/libs
+.idea
+
+# gradle
+build
+.gradle
+
+# runs
+runs

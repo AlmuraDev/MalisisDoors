@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "malisisdoors:shoji_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "malisisdoors:shoji_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "malisisdoors:blocks/shoji_door"
+}

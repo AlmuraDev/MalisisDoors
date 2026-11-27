@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "curtain",
+  "key": { "A": "minecraft:gray_wool" },
+  "pattern": [ "AA", "AA", "AA" ],
+  "result": {
+    "count": 3,
+    "id": "malisisdoors:curtain_gray"
+  }
+}

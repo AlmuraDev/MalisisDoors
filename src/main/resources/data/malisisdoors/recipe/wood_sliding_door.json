@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": { "A": "#minecraft:planks", "B": "#c:glass_blocks/colorless" },
+  "pattern": [ "AB", "AB", "AB" ],
+  "result": {
+    "count": 3,
+    "id": "malisisdoors:wood_sliding_door"
+  }
+}

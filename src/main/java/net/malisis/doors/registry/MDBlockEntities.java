@@ -1,0 +1,28 @@
+package net.malisis.doors.registry;
+
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import net.malisis.doors.MalisisDoors;
+import net.malisis.doors.blockentity.DoorBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class MDBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> REGISTER = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MalisisDoors.MOD_ID);
+
+    /**
+     * The bottom half of every animated door (1.12.2: DoorTileEntity). Blocks register first, so they are all known here.
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoorBlockEntity>> DOOR = REGISTER.register("door",
+        () -> new BlockEntityType<>(DoorBlockEntity::new, doorBlocks()));
+
+    private MDBlockEntities() {}
+
+    private static Set<Block> doorBlocks() {
+        return MDBlocks.doors().stream().map(DeferredHolder::get).collect(Collectors.toUnmodifiableSet());
+    }
+}

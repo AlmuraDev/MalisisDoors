@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "malisisdoors:curtain_orange",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "malisisdoors:curtain_orange"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "malisisdoors:blocks/curtain_orange"
+}
