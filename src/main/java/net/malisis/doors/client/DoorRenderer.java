@@ -16,6 +16,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.animation.PartAnimation;
 import net.malisis.doors.animation.Transform;
+import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.IDoorBlock.DoorModel;
 import net.malisis.doors.blockentity.DoorBlockEntity;
@@ -42,6 +43,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -78,6 +80,9 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         @Nullable
         public TextureAtlasSprite camo;
         public int camoColor = 0xFFFFFFFF;
+        /** The look of a carriage door's frame: the block it was crafted with. */
+        @Nullable
+        public TextureAtlasSprite frame;
         /** Each part's place, by part name. */
         public final Map<String, Matrix4f> parts = new HashMap<>();
     }
@@ -107,6 +112,15 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         }
         if (state.model == DoorModel.FENCE_GATE) {
             findCamo(door, state);
+        }
+        if (block instanceof BigDoorBlock bigDoor) {
+            state.textureName = bigDoor.getWoodTexture(door.getWood());
+            state.frame = null;
+            if (state.model == DoorModel.OBJ && level instanceof BlockAndTintGetter tintGetter) {
+                // 1.12.2's frame default was quartz
+                BlockState frame = door.getFrame() != null ? door.getFrame() : Blocks.QUARTZ_BLOCK.defaultBlockState();
+                state.frame = Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(frame, tintGetter, door.getBlockPos()).sprite();
+            }
         }
 
         // Turned to the facing around the block center, moved to the middle of the block when centered, lowered in walls
@@ -145,6 +159,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
             case OBJ -> state.objModel != null ? new ArrayList<>(getModel(state.objModel).parts().keySet()) : List.of();
             case TRAPDOOR -> List.of(DoorParts.BOTTOM);
             case FENCE_GATE -> List.of(FenceGateMovement.LEFT, FenceGateMovement.RIGHT);
+            case BIG_3X3 -> List.of(LEFT_LEAF, RIGHT_LEAF);
         };
     }
 
@@ -187,8 +202,9 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
 
     @Override
     public AABB getRenderBoundingBox(DoorBlockEntity door) {
-        // Doors are two blocks high and some move a block or more out of their own
-        return new AABB(door.getBlockPos()).inflate(1, 0, 1).expandTowards(0, 2, 0);
+        // Doors are two blocks high and some move a block or more out of their own; big doors are up to 4 wide and 5 high
+        return door.getBlockState().getBlock() instanceof BigDoorBlock ? new AABB(door.getBlockPos()).inflate(5, 0, 5).expandTowards(0, 5, 0)
+            : new AABB(door.getBlockPos()).inflate(1, 0, 1).expandTowards(0, 2, 0);
     }
 
     @Override
@@ -206,7 +222,34 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
                         (pose, buffer, s, color, light) -> fenceGateHalf(pose, buffer, s, color, light, left));
                 }
             }
+            case BIG_3X3 -> {
+                TextureAtlasSprite sprite = sprite(state.textureName);
+                submitPart(state, LEFT_LEAF, poseStack, collector, sprite, 0xFFFFFFFF, state.lightCoords,
+                    (pose, buffer, s, color, light) -> leaf3x3(pose, buffer, s, light, -1, 0.5F));
+                submitPart(state, RIGHT_LEAF, poseStack, collector, sprite, 0xFFFFFFFF, state.lightCoords,
+                    (pose, buffer, s, color, light) -> leaf3x3(pose, buffer, s, light, 0.5F, 2));
+            }
         }
+    }
+
+    private static final String LEFT_LEAF = "left";
+    private static final String RIGHT_LEAF = "right";
+
+    /**
+     * One leaf of a 3x3 door, at the south edge of its row of blocks; one texture spans the whole door (1.12.2: Door3x3Renderer).
+     */
+    private static void leaf3x3(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int light, float x0, float x1) {
+        float y0 = 0, y1 = 3, z0 = 1 - DOOR_WIDTH * 0.9975F, z1 = 1 - DOOR_WIDTH * 0.0025F;
+        // The door's texture coordinates: across the 3 blocks, from the top
+        float u0 = (x0 + 1) / 3, u1 = (x1 + 1) / 3;
+        int color = 0xFFFFFFFF;
+        quad(pose, buffer, color, light, 0, 0, -1, area(sprite, 1 - u1, 0, 1 - u0, 1), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+        quad(pose, buffer, color, light, 0, 0, 1, area(sprite, u0, 0, u1, 1), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+        float strip = DOOR_WIDTH / 3;
+        quad(pose, buffer, color, light, -1, 0, 0, area(sprite, u0, 0, u0 + strip, 1), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+        quad(pose, buffer, color, light, 1, 0, 0, area(sprite, u1 - strip, 0, u1, 1), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, 1, 0, area(sprite, u0, 0, u1, strip), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, -1, 0, area(sprite, u0, 1 - strip, u1, 1), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
     }
 
     @FunctionalInterface
@@ -299,8 +342,10 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         if (state.objModel == null) {
             return;
         }
-        TextureAtlasSprite sprite = sprite(state.textureName);
-        getModel(state.objModel).parts().forEach((part, quads) -> submitPart(state, part, poseStack, collector, sprite, 0xFFFFFFFF, state.lightCoords,
+        TextureAtlasSprite texture = sprite(state.textureName);
+        getModel(state.objModel).parts().forEach((part, quads) -> submitPart(state, part, poseStack, collector,
+            // A carriage door's frame looks like the block it was crafted with
+            part.equals("Frame") && state.frame != null ? state.frame : texture, 0xFFFFFFFF, state.lightCoords,
             (pose, buffer, s, color, light) -> {
                 for (ObjModel.Quad quad : quads) {
                     objQuad(pose, buffer, s, light, quad.corners());

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "malisisdoors:frame",
+              "malisisdoors:door_wood"
+            ],
+            "source": "block_entity"
+          },
+          "name": "malisisdoors:big_door_oak_3x3"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "malisisdoors:blocks/big_door_oak_3x3"
+}

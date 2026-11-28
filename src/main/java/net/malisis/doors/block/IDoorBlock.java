@@ -7,6 +7,7 @@ import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 /**
  * A block animated by a {@link DoorBlockEntity}: doors, trapdoors, fence gates.
@@ -23,7 +24,9 @@ public interface IDoorBlock {
         /** A slab, with one texture. */
         TRAPDOOR,
         /** A fence gate's two halves, with the texture of the blocks around it. */
-        FENCE_GATE
+        FENCE_GATE,
+        /** A 3x3 door's two leaves, one texture over the whole door. */
+        BIG_3X3
     }
 
     /**
@@ -56,4 +59,12 @@ public interface IDoorBlock {
      */
     @Nullable
     DoorBlockEntity findDoubleDoor(DoorBlockEntity door);
+
+    /**
+     * Gets the world area where players open the door with proximity detection, or null for a door's usual area.
+     */
+    @Nullable
+    default AABB getDetectionArea(DoorBlockEntity door) {
+        return null;
+    }
 }

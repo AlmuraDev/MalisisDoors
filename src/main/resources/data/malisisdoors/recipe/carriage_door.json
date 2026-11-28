@@ -1,0 +1,5 @@
+{
+  "type": "malisisdoors:big_door",
+  "door": "minecraft:oak_door",
+  "result": "malisisdoors:carriage_door"
+}

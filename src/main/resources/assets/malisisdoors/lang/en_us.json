@@ -25,5 +25,17 @@
   "block.malisisdoors.saloon": "Saloon Door",
   "block.malisisdoors.vertical_hatch": "Reinforced Door",
   "block.malisisdoors.sliding_trapdoor": "Sliding Trapdoor",
-  "block.malisisdoors.camo_fence_gate": "Camo Fence Gate"
+  "block.malisisdoors.camo_fence_gate": "Camo Fence Gate",
+  "block.malisisdoors.carriage_door": "Carriage Door",
+  "block.malisisdoors.medieval_door": "Medieval Door",
+  "block.malisisdoors.big_door_oak_3x3": "Large Oak Double Doors",
+  "block.malisisdoors.big_door_spruce_3x3": "Large Spruce Double Doors",
+  "block.malisisdoors.big_door_birch_3x3": "Large Birch Double Doors",
+  "block.malisisdoors.big_door_jungle_3x3": "Large Jungle Double Doors",
+  "block.malisisdoors.big_door_acacia_3x3": "Large Acacia Double Doors",
+  "block.malisisdoors.big_door_dark_oak_3x3": "Large Dark Oak Double Doors",
+  "block.malisisdoors.big_door_iron_3x3": "Large Iron Double Doors",
+  "block.malisisdoors.big_door_rusty_3x3": "Large Rusty Iron Double Doors",
+  "block.malisisdoors.big_door_vanilla_3x3": "Large Double Doors",
+  "block.malisisdoors.door_part": "Big Door"
 }

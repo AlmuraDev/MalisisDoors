@@ -3,6 +3,16 @@
     "malisisdoors:wood_sliding_door",
     "malisisdoors:shoji_door",
     "malisisdoors:saloon",
-    "malisisdoors:camo_fence_gate"
+    "malisisdoors:camo_fence_gate",
+    "malisisdoors:carriage_door",
+    "malisisdoors:medieval_door",
+    "malisisdoors:big_door_oak_3x3",
+    "malisisdoors:big_door_spruce_3x3",
+    "malisisdoors:big_door_birch_3x3",
+    "malisisdoors:big_door_jungle_3x3",
+    "malisisdoors:big_door_acacia_3x3",
+    "malisisdoors:big_door_dark_oak_3x3",
+    "malisisdoors:big_door_vanilla_3x3",
+    "malisisdoors:door_part"
   ]
 }

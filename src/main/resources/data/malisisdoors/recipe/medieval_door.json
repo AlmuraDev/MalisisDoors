@@ -1,0 +1,5 @@
+{
+  "type": "malisisdoors:big_door",
+  "door": "minecraft:spruce_door",
+  "result": "malisisdoors:medieval_door"
+}

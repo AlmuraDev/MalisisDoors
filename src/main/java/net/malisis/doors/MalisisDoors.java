@@ -7,6 +7,8 @@ import com.mojang.logging.LogUtils;
 import net.malisis.doors.registry.MDBlockEntities;
 import net.malisis.doors.registry.MDBlocks;
 import net.malisis.doors.registry.MDCreativeTabs;
+import net.malisis.doors.registry.MDDataComponents;
+import net.malisis.doors.registry.MDRecipes;
 import net.malisis.doors.registry.MDItems;
 import net.malisis.doors.sound.DoorSounds;
 import net.minecraft.resources.Identifier;
@@ -25,6 +27,8 @@ public final class MalisisDoors {
         MDBlockEntities.REGISTER.register(modBus);
         MDCreativeTabs.REGISTER.register(modBus);
         DoorSounds.REGISTER.register(modBus);
+        MDDataComponents.REGISTER.register(modBus);
+        MDRecipes.REGISTER.register(modBus);
     }
 
     public static Identifier id(String path) {

@@ -5,5 +5,11 @@
   "space_door_close": { "sounds": [ "malisisdoors:space_door_close" ] },
   "shoji_door": { "sounds": [ "malisisdoors:shoji" ] },
   "rustyhatch_open": { "sounds": [ "malisisdoors:rustyhatch_open" ] },
-  "rustyhatch_close": { "sounds": [ "malisisdoors:rustyhatch_close" ] }
+  "rustyhatch_close": { "sounds": [ "malisisdoors:rustyhatch_close" ] },
+  "carriage_opening": { "sounds": [ "malisisdoors:carriage_opening" ] },
+  "carriage_closing": { "sounds": [ "malisisdoors:carriage_closing" ] },
+  "carriage_closed": { "sounds": [ "malisisdoors:carriage_closed" ] },
+  "rustydoor_opening": { "sounds": [ "malisisdoors:rustydoor_opening" ] },
+  "rustydoor_closing": { "sounds": [ "malisisdoors:rustydoor_closing" ] },
+  "rustydoor_closed": { "sounds": [ "malisisdoors:rustydoor_closed" ] }
 }

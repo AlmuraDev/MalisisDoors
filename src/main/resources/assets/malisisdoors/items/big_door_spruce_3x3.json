@@ -1,0 +1,55 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "malisisdoors:door_wood",
+    "cases": [
+      {
+        "when": "oak",
+        "model": {
+          "type": "minecraft:model",
+          "model": "malisisdoors:item/big_door_3x3/spruce_oak"
+        }
+      },
+      {
+        "when": "spruce",
+        "model": {
+          "type": "minecraft:model",
+          "model": "malisisdoors:item/big_door_spruce_3x3"
+        }
+      },
+      {
+        "when": "birch",
+        "model": {
+          "type": "minecraft:model",
+          "model": "malisisdoors:item/big_door_3x3/spruce_birch"
+        }
+      },
+      {
+        "when": "jungle",
+        "model": {
+          "type": "minecraft:model",
+          "model": "malisisdoors:item/big_door_3x3/spruce_jungle"
+        }
+      },
+      {
+        "when": "acacia",
+        "model": {
+          "type": "minecraft:model",
+          "model": "malisisdoors:item/big_door_3x3/spruce_acacia"
+        }
+      },
+      {
+        "when": "dark_oak",
+        "model": {
+          "type": "minecraft:model",
+          "model": "malisisdoors:item/big_door_3x3/spruce_dark_oak"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "malisisdoors:item/big_door_spruce_3x3"
+    }
+  }
+}

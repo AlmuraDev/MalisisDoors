@@ -19,6 +19,8 @@ public final class DoorMovements {
     public static final String FENCE_GATE = "fence_gate";
     public static final String SALOON_DOOR = "saloon_door";
     public static final String VERTICAL_HATCH = "vertical_hatch";
+    public static final String CARRIAGE_DOOR = "carriageDoor";
+    public static final String DOOR_3X3 = "door3x3";
 
     private static final Map<String, IDoorMovement> MOVEMENTS = new LinkedHashMap<>();
     private static final IDoorMovement DEFAULT;
@@ -33,6 +35,8 @@ public final class DoorMovements {
         register(FENCE_GATE, new FenceGateMovement());
         register(SALOON_DOOR, new SaloonDoorMovement());
         register(VERTICAL_HATCH, new VerticalHatchMovement());
+        register(CARRIAGE_DOOR, BigDoorMovement.carriage());
+        register(DOOR_3X3, BigDoorMovement.door3x3());
     }
 
     private DoorMovements() {}

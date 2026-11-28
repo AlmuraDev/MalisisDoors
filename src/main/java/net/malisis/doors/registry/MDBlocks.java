@@ -9,7 +9,12 @@ import java.util.function.Supplier;
 import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.MalisisDoors;
+import javax.annotation.Nullable;
+
+import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.CamoFenceGateBlock;
+import net.malisis.doors.block.DoorPartBlock;
+import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.MalisisDoorBlock;
 import net.malisis.doors.block.SaloonDoorBlock;
 import net.malisis.doors.block.SlidingTrapDoorBlock;
@@ -80,7 +85,47 @@ public final class MDBlocks {
         properties -> new CamoFenceGateBlock(new DoorDescriptor().setMovement(DoorMovements.FENCE_GATE).setSound(DoorSounds.FENCE_GATE),
             "camo_fencegate", properties.sound(SoundType.WOOD).explosionResistance(5.0F)), false);
 
+    /** The other blocks of a big door (no item). */
+    public static final DeferredBlock<DoorPartBlock> DOOR_PART = REGISTER.registerBlock("door_part", DoorPartBlock::new,
+        () -> BlockBehaviour.Properties.of().strength(3.0F).noOcclusion().dynamicShape().noLootTable().pushReaction(PushReaction.IMMOVEABLE));
+
+    // Carriage and medieval doors: their frame is the block they were crafted with (1.12.2: hand or factory only, no redstone)
+    public static final DeferredBlock<BigDoorBlock> CARRIAGE_DOOR = carriage("carriage_door");
+    public static final DeferredBlock<BigDoorBlock> MEDIEVAL_DOOR = carriage("medieval_door");
+
+    static {
+        for (String wood : List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak")) {
+            door3x3(wood, wood, false);
+        }
+        door3x3("iron", null, false);
+        door3x3("rusty", null, false);
+    }
+
+    /** The large double doors: the vanilla door of their wood, stretched to 3x3. */
+    public static final DeferredBlock<BigDoorBlock> BIG_DOOR_VANILLA = door3x3("vanilla", "oak", true);
+
     private MDBlocks() {}
+
+    private static DeferredBlock<BigDoorBlock> carriage(String name) {
+        return animated(name, 5.0F, Material.WOOD, properties -> new BigDoorBlock(BigDoorBlock.Size.CARRIAGE,
+            new DoorDescriptor().setMovement(DoorMovements.CARRIAGE_DOOR).setSound(DoorSounds.CARRIAGE_DOOR).setOpeningTime(20)
+                .setDoubleDoor(false).setRedstoneBehavior(RedstoneBehavior.HAND_ONLY),
+            IDoorBlock.DoorModel.OBJ, name, "big_door", null, false, properties.sound(SoundType.STONE).explosionResistance(10.0F)), false);
+    }
+
+    /**
+     * Registers a 3x3 door, big_door_[type]_3x3.
+     *
+     * @param wood its wood, null for metal doors
+     */
+    private static DeferredBlock<BigDoorBlock> door3x3(String type, @Nullable String wood, boolean vanilla) {
+        String name = "big_door_" + type + "_3x3";
+        boolean metal = wood == null;
+        return animated(name, metal ? 5.0F : 3.0F, metal ? Material.IRON : Material.WOOD, properties -> new BigDoorBlock(BigDoorBlock.Size.DOOR_3X3,
+            new DoorDescriptor().setMovement(DoorMovements.DOOR_3X3).setSound(metal ? DoorSounds.RUSTY_DOOR : DoorSounds.VANILLA_DOOR)
+                .setOpeningTime(15).setDoubleDoor(false),
+            IDoorBlock.DoorModel.BIG_3X3, name, null, wood, vanilla, metal ? properties.explosionResistance(200) : properties), false);
+    }
 
     public static List<DeferredBlock<? extends Block>> animatedBlocks() {
         return Collections.unmodifiableList(ANIMATED);

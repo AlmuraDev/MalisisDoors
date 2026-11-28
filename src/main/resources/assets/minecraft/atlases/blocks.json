@@ -1,0 +1,226 @@
+{
+  "sources": [
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_oak_3x3",
+      "planks": "minecraft:block/spruce_planks",
+      "output": "malisisdoors:block/big_door_3x3/oak_spruce"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_oak_3x3",
+      "planks": "minecraft:block/birch_planks",
+      "output": "malisisdoors:block/big_door_3x3/oak_birch"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_oak_3x3",
+      "planks": "minecraft:block/jungle_planks",
+      "output": "malisisdoors:block/big_door_3x3/oak_jungle"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_oak_3x3",
+      "planks": "minecraft:block/acacia_planks",
+      "output": "malisisdoors:block/big_door_3x3/oak_acacia"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_oak_3x3",
+      "planks": "minecraft:block/dark_oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/oak_dark_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_spruce_3x3",
+      "planks": "minecraft:block/oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/spruce_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_spruce_3x3",
+      "planks": "minecraft:block/birch_planks",
+      "output": "malisisdoors:block/big_door_3x3/spruce_birch"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_spruce_3x3",
+      "planks": "minecraft:block/jungle_planks",
+      "output": "malisisdoors:block/big_door_3x3/spruce_jungle"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_spruce_3x3",
+      "planks": "minecraft:block/acacia_planks",
+      "output": "malisisdoors:block/big_door_3x3/spruce_acacia"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_spruce_3x3",
+      "planks": "minecraft:block/dark_oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/spruce_dark_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_birch_3x3",
+      "planks": "minecraft:block/oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/birch_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_birch_3x3",
+      "planks": "minecraft:block/spruce_planks",
+      "output": "malisisdoors:block/big_door_3x3/birch_spruce"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_birch_3x3",
+      "planks": "minecraft:block/jungle_planks",
+      "output": "malisisdoors:block/big_door_3x3/birch_jungle"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_birch_3x3",
+      "planks": "minecraft:block/acacia_planks",
+      "output": "malisisdoors:block/big_door_3x3/birch_acacia"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_birch_3x3",
+      "planks": "minecraft:block/dark_oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/birch_dark_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_jungle_3x3",
+      "planks": "minecraft:block/oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/jungle_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_jungle_3x3",
+      "planks": "minecraft:block/spruce_planks",
+      "output": "malisisdoors:block/big_door_3x3/jungle_spruce"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_jungle_3x3",
+      "planks": "minecraft:block/birch_planks",
+      "output": "malisisdoors:block/big_door_3x3/jungle_birch"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_jungle_3x3",
+      "planks": "minecraft:block/acacia_planks",
+      "output": "malisisdoors:block/big_door_3x3/jungle_acacia"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_jungle_3x3",
+      "planks": "minecraft:block/dark_oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/jungle_dark_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_acacia_3x3",
+      "planks": "minecraft:block/oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/acacia_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_acacia_3x3",
+      "planks": "minecraft:block/spruce_planks",
+      "output": "malisisdoors:block/big_door_3x3/acacia_spruce"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_acacia_3x3",
+      "planks": "minecraft:block/birch_planks",
+      "output": "malisisdoors:block/big_door_3x3/acacia_birch"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_acacia_3x3",
+      "planks": "minecraft:block/jungle_planks",
+      "output": "malisisdoors:block/big_door_3x3/acacia_jungle"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_acacia_3x3",
+      "planks": "minecraft:block/dark_oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/acacia_dark_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_dark_oak_3x3",
+      "planks": "minecraft:block/oak_planks",
+      "output": "malisisdoors:block/big_door_3x3/dark_oak_oak"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_dark_oak_3x3",
+      "planks": "minecraft:block/spruce_planks",
+      "output": "malisisdoors:block/big_door_3x3/dark_oak_spruce"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_dark_oak_3x3",
+      "planks": "minecraft:block/birch_planks",
+      "output": "malisisdoors:block/big_door_3x3/dark_oak_birch"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_dark_oak_3x3",
+      "planks": "minecraft:block/jungle_planks",
+      "output": "malisisdoors:block/big_door_3x3/dark_oak_jungle"
+    },
+    {
+      "type": "malisisdoors:planks_door",
+      "door": "malisisdoors:block/big_door_dark_oak_3x3",
+      "planks": "minecraft:block/acacia_planks",
+      "output": "malisisdoors:block/big_door_3x3/dark_oak_acacia"
+    },
+    {
+      "type": "malisisdoors:stretched_door",
+      "upper": "minecraft:block/oak_door_top",
+      "lower": "minecraft:block/oak_door_bottom",
+      "fallback": "malisisdoors:block/big_door_oak_3x3",
+      "output": "malisisdoors:block/big_door_3x3/door_wood"
+    },
+    {
+      "type": "malisisdoors:stretched_door",
+      "upper": "minecraft:block/spruce_door_top",
+      "lower": "minecraft:block/spruce_door_bottom",
+      "fallback": "malisisdoors:block/big_door_spruce_3x3",
+      "output": "malisisdoors:block/big_door_3x3/door_spruce"
+    },
+    {
+      "type": "malisisdoors:stretched_door",
+      "upper": "minecraft:block/birch_door_top",
+      "lower": "minecraft:block/birch_door_bottom",
+      "fallback": "malisisdoors:block/big_door_birch_3x3",
+      "output": "malisisdoors:block/big_door_3x3/door_birch"
+    },
+    {
+      "type": "malisisdoors:stretched_door",
+      "upper": "minecraft:block/jungle_door_top",
+      "lower": "minecraft:block/jungle_door_bottom",
+      "fallback": "malisisdoors:block/big_door_jungle_3x3",
+      "output": "malisisdoors:block/big_door_3x3/door_jungle"
+    },
+    {
+      "type": "malisisdoors:stretched_door",
+      "upper": "minecraft:block/acacia_door_top",
+      "lower": "minecraft:block/acacia_door_bottom",
+      "fallback": "malisisdoors:block/big_door_acacia_3x3",
+      "output": "malisisdoors:block/big_door_3x3/door_acacia"
+    },
+    {
+      "type": "malisisdoors:stretched_door",
+      "upper": "minecraft:block/dark_oak_door_top",
+      "lower": "minecraft:block/dark_oak_door_bottom",
+      "fallback": "malisisdoors:block/big_door_dark_oak_3x3",
+      "output": "malisisdoors:block/big_door_3x3/door_dark_oak"
+    }
+  ]
+}

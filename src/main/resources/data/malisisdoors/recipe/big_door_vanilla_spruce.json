@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "malisisdoors:big_door_vanilla_3x3",
+  "key": { "D": "minecraft:spruce_door", "P": "minecraft:spruce_planks" },
+  "pattern": [ "D D", " P ", "D D" ],
+  "result": {
+    "components": {
+      "malisisdoors:door_wood": "spruce"
+    },
+    "count": 1,
+    "id": "malisisdoors:big_door_vanilla_3x3"
+  }
+}

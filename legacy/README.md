@@ -23,19 +23,26 @@ Batch 2 (trapdoor, fence gate, OBJ doors):
 - The 1.12.2 wood trapdoors (`trapdoor_acacia` and the like) aren't ported: 26.3 has them, so the converter turns
   them into vanilla trapdoors (animated with the vanilla doors)
 
+Batch 3 (big doors):
+
+- Carriage and medieval doors (frame from the crafting grid, `malisisdoors:big_door` recipe), the eight 3x3 doors and
+  the large double doors (`big_door_vanilla_3x3`), on `door_part` filler blocks instead of chunk collision
+- Wood choice for wooden 3x3 doors (matched to the planks around them when placed); the plank re-texture and stretched
+  vanilla doors are atlas sprite sources (`malisisdoors:planks_door`, `malisisdoors:stretched_door`)
+- Frame and wood are item components (`malisisdoors:frame`, `malisisdoors:door_wood`), copied to and from the door
+- Movements: `carriageDoor`, `door3x3`; sounds: `carriage_door`, `rustyDoor`
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
 ## To do
 
 - Movements: `vault_door`, `trap_door`, `rotating_split_door`, `sliding_4ways`, `rotating_4ways`, `rotate_around`,
-  `rotate_slide`, `rotate_place`, `rusty_hatch`, `carriageDoor`, `vanishing_door`, `spinning_door`,
-  `spinning_around_door`, `double_slide_left/right`, `double_rotate_left/right`, `door3x3`
-- Sounds: `wooden_trapdoor`, `iron_trapdoor`, `carriage_door`, `rustyDoor`
-- Rusty hatch, rusty handle and rusty ladder (with the big doors: the hatch is a multi-block), hi-tech door
+  `rotate_slide`, `rotate_place`, `rusty_hatch`, `vanishing_door`, `spinning_door`, `spinning_around_door`,
+  `double_slide_left/right`, `double_rotate_left/right`
+- Sounds: `wooden_trapdoor`, `iron_trapdoor`
+- Rusty hatch (a multi-block, on door_part), rusty handle and rusty ladder; hi-tech door
 - A proper item icon for the reinforced door (it uses its model's texture sheet for now)
-- Big doors (carriage, medieval, 3x3 doors, large double doors) on filler blocks; their wood choice, plank re-texture
-  and stretched vanilla door textures as sprite sources
 - Garage door, forcefield
 - Door factory, custom door, digicode (Strata screens); door items keeping their descriptor
 - Animated vanilla doors, trapdoors and fence gates (`modifyVanillaDoors`, mixins)

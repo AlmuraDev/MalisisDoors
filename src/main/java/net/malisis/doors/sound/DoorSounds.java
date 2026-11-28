@@ -30,6 +30,8 @@ public final class DoorSounds {
     public static final String SHOJI_DOOR = "shoji_door";
     public static final String FENCE_GATE = "fence_gate";
     public static final String RUSTY_HATCH = "rusty_hatch";
+    public static final String CARRIAGE_DOOR = "carriage_door";
+    public static final String RUSTY_DOOR = "rustyDoor";
 
     // The sound event names of 1.12.2's sounds.json
     private static final Supplier<SoundEvent> SLIDING_DOOR_SOUND = sound("slidingdooro");
@@ -39,6 +41,12 @@ public final class DoorSounds {
     private static final Supplier<SoundEvent> SHOJI_DOOR_SOUND = sound("shoji_door");
     private static final Supplier<SoundEvent> RUSTY_HATCH_OPEN = sound("rustyhatch_open");
     private static final Supplier<SoundEvent> RUSTY_HATCH_CLOSE = sound("rustyhatch_close");
+    private static final Supplier<SoundEvent> CARRIAGE_OPENING = sound("carriage_opening");
+    private static final Supplier<SoundEvent> CARRIAGE_CLOSING = sound("carriage_closing");
+    private static final Supplier<SoundEvent> CARRIAGE_CLOSED = sound("carriage_closed");
+    private static final Supplier<SoundEvent> RUSTY_DOOR_OPENING = sound("rustydoor_opening");
+    private static final Supplier<SoundEvent> RUSTY_DOOR_CLOSING = sound("rustydoor_closing");
+    private static final Supplier<SoundEvent> RUSTY_DOOR_CLOSED = sound("rustydoor_closed");
 
     private static final Map<String, IDoorSound> SOUNDS = new LinkedHashMap<>();
 
@@ -52,6 +60,8 @@ public final class DoorSounds {
         SOUNDS.put(SHOJI_DOOR, state -> state.isMoving() ? SHOJI_DOOR_SOUND.get() : null);
         SOUNDS.put(FENCE_GATE, state -> openedOrClosed(state, SoundEvents.FENCE_GATE_OPEN, SoundEvents.FENCE_GATE_CLOSE));
         SOUNDS.put(RUSTY_HATCH, state -> state == DoorState.OPENING ? RUSTY_HATCH_OPEN.get() : state == DoorState.CLOSING ? RUSTY_HATCH_CLOSE.get() : null);
+        SOUNDS.put(CARRIAGE_DOOR, state -> threeSounds(state, CARRIAGE_OPENING, CARRIAGE_CLOSING, CARRIAGE_CLOSED));
+        SOUNDS.put(RUSTY_DOOR, state -> threeSounds(state, RUSTY_DOOR_OPENING, RUSTY_DOOR_CLOSING, RUSTY_DOOR_CLOSED));
     }
 
     private DoorSounds() {}
@@ -66,6 +76,19 @@ public final class DoorSounds {
     @Nullable
     private static SoundEvent openedOrClosed(DoorState state, SoundEvent open, SoundEvent close) {
         return state == DoorState.OPENING ? open : state == DoorState.CLOSED ? close : null;
+    }
+
+    /**
+     * Big doors' sounds: opening, closing, and shut.
+     */
+    @Nullable
+    private static SoundEvent threeSounds(DoorState state, Supplier<SoundEvent> opening, Supplier<SoundEvent> closing, Supplier<SoundEvent> closed) {
+        return switch (state) {
+            case OPENING -> opening.get();
+            case CLOSING -> closing.get();
+            case CLOSED -> closed.get();
+            default -> null;
+        };
     }
 
     /**

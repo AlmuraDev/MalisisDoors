@@ -9,6 +9,9 @@ import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
 import net.malisis.doors.registry.MDBlockEntities;
+import net.malisis.doors.registry.MDDataComponents;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.malisis.doors.sound.IDoorSound;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +53,12 @@ public class DoorBlockEntity extends BlockEntity {
     private DoorState state = DoorState.CLOSED;
     private boolean centered;
     private boolean backward;
+    /** The block a big door's frame is made of, null for none (1.12.2: frameState). */
+    @Nullable
+    private BlockState frame;
+    /** The wood a wooden 3x3 door is shown in, null for its own (1.12.2: wood). */
+    @Nullable
+    private String wood;
     private boolean powered;
     /** The game time when the current movement started, as if it had started from fully closed or open. */
     private long movementStart = Long.MIN_VALUE;
@@ -60,6 +69,47 @@ public class DoorBlockEntity extends BlockEntity {
         descriptor = blockState.getBlock() instanceof IDoorBlock door ? door.getDefaultDescriptor().copy() : new DoorDescriptor();
         if (blockState.hasProperty(BlockStateProperties.OPEN) && blockState.getValue(BlockStateProperties.OPEN)) {
             state = DoorState.OPENED;
+        }
+    }
+
+    @Nullable
+    public BlockState getFrame() {
+        return frame;
+    }
+
+    public void setFrame(@Nullable BlockState frame) {
+        this.frame = frame;
+        sync();
+    }
+
+    @Nullable
+    public String getWood() {
+        return wood;
+    }
+
+    public void setWood(@Nullable String wood) {
+        this.wood = wood;
+        sync();
+    }
+
+    /**
+     * Big doors keep their frame and wood on their item: placing the item gives them to the door, breaking it gives them back.
+     */
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        frame = components.get(MDDataComponents.FRAME.get());
+        wood = components.get(MDDataComponents.DOOR_WOOD.get());
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (frame != null) {
+            components.set(MDDataComponents.FRAME.get(), frame);
+        }
+        if (wood != null) {
+            components.set(MDDataComponents.DOOR_WOOD.get(), wood);
         }
     }
 
@@ -343,7 +393,10 @@ public class DoorBlockEntity extends BlockEntity {
     }
 
     private boolean hasPlayer() {
-        AABB area = DoorShapes.rotate(DETECT, getFacing().getOpposite()).move(worldPosition);
+        AABB area = getBlockState().getBlock() instanceof IDoorBlock block ? block.getDetectionArea(this) : null;
+        if (area == null) {
+            area = DoorShapes.rotate(DETECT, getFacing().getOpposite()).move(worldPosition);
+        }
         return !level.getEntitiesOfClass(Player.class, area, player -> !player.isSpectator()).isEmpty();
     }
 
@@ -364,6 +417,8 @@ public class DoorBlockEntity extends BlockEntity {
         DoorState newState = DoorState.byOrdinal(input.getIntOr("state", state.ordinal()));
         centered = input.getBooleanOr("centered", false);
         backward = input.getBooleanOr("backward", false);
+        frame = input.read("frame", BlockState.CODEC).orElse(null);
+        wood = input.getString("wood").orElse(null);
         // Chunks load block entities before they have a level (see setLevel): a movement is then played from its start
         if (level != null && level.isClientSide() && newState.isMoving() && newState != oldState) {
             movementStart = startOfMovement(oldState, level.getGameTime());
@@ -380,6 +435,12 @@ public class DoorBlockEntity extends BlockEntity {
         output.putInt("state", state.ordinal());
         output.putBoolean("centered", centered);
         output.putBoolean("backward", backward);
+        if (frame != null) {
+            output.store("frame", BlockState.CODEC, frame);
+        }
+        if (wood != null) {
+            output.putString("wood", wood);
+        }
     }
 
     @Override

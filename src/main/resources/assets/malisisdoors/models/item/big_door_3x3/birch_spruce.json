@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "malisisdoors:block/big_door_3x3/birch_spruce"
+  }
+}

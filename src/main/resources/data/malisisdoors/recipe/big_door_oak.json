@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "malisisdoors:big_door_3x3",
+  "key": { "A": "minecraft:oak_door" },
+  "pattern": [ "AA", "AA" ],
+  "result": {
+    "count": 1,
+    "id": "malisisdoors:big_door_oak_3x3"
+  }
+}
