@@ -28,6 +28,8 @@ public final class DoorSounds {
     public static final String JAIL_DOOR = "jail_door";
     public static final String PNEUMATIC_DOOR = "pneumatic_door";
     public static final String SHOJI_DOOR = "shoji_door";
+    public static final String FENCE_GATE = "fence_gate";
+    public static final String RUSTY_HATCH = "rusty_hatch";
 
     // The sound event names of 1.12.2's sounds.json
     private static final Supplier<SoundEvent> SLIDING_DOOR_SOUND = sound("slidingdooro");
@@ -35,6 +37,8 @@ public final class DoorSounds {
     private static final Supplier<SoundEvent> SPACE_DOOR_OPEN = sound("space_door_open");
     private static final Supplier<SoundEvent> SPACE_DOOR_CLOSE = sound("space_door_close");
     private static final Supplier<SoundEvent> SHOJI_DOOR_SOUND = sound("shoji_door");
+    private static final Supplier<SoundEvent> RUSTY_HATCH_OPEN = sound("rustyhatch_open");
+    private static final Supplier<SoundEvent> RUSTY_HATCH_CLOSE = sound("rustyhatch_close");
 
     private static final Map<String, IDoorSound> SOUNDS = new LinkedHashMap<>();
 
@@ -46,6 +50,8 @@ public final class DoorSounds {
         SOUNDS.put(JAIL_DOOR, state -> state.isMoving() ? JAIL_DOOR_SOUND.get() : null);
         SOUNDS.put(PNEUMATIC_DOOR, state -> state == DoorState.OPENING ? SPACE_DOOR_OPEN.get() : state == DoorState.CLOSING ? SPACE_DOOR_CLOSE.get() : null);
         SOUNDS.put(SHOJI_DOOR, state -> state.isMoving() ? SHOJI_DOOR_SOUND.get() : null);
+        SOUNDS.put(FENCE_GATE, state -> openedOrClosed(state, SoundEvents.FENCE_GATE_OPEN, SoundEvents.FENCE_GATE_CLOSE));
+        SOUNDS.put(RUSTY_HATCH, state -> state == DoorState.OPENING ? RUSTY_HATCH_OPEN.get() : state == DoorState.CLOSING ? RUSTY_HATCH_CLOSE.get() : null);
     }
 
     private DoorSounds() {}

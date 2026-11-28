@@ -36,27 +36,75 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>
  * The block is drawn by the door renderer only; its block model just gives the breaking particles.
  */
-public class MalisisDoorBlock extends DoorBlock implements EntityBlock {
+public class MalisisDoorBlock extends DoorBlock implements EntityBlock, IDoorBlock {
     private final DoorDescriptor defaultDescriptor;
     private final String textureName;
+    @Nullable
+    private final String objModel;
 
     /**
      * @param type sounds and whether villagers and wind charges open it, like vanilla doors
      * @param defaultDescriptor how the door behaves until the door factory changes it
-     * @param textureName the texture of its faces: block/[name]_upper, _lower and _side
+     * @param textureName the texture of its faces: block/[name]_upper, _lower and _side; with an OBJ model, its one texture
+     * @param objModel the OBJ model it is drawn with (models/[name].obj), or null for door panels
      */
-    public MalisisDoorBlock(BlockSetType type, DoorDescriptor defaultDescriptor, String textureName, Properties properties) {
+    public MalisisDoorBlock(BlockSetType type, DoorDescriptor defaultDescriptor, String textureName, @Nullable String objModel, Properties properties) {
         super(type, properties);
         this.defaultDescriptor = defaultDescriptor;
         this.textureName = textureName;
+        this.objModel = objModel;
     }
 
+    @Override
     public DoorDescriptor getDefaultDescriptor() {
         return defaultDescriptor;
     }
 
+    @Override
+    public DoorModel getDoorModel() {
+        return objModel != null ? DoorModel.OBJ : DoorModel.PANELS;
+    }
+
+    @Override
     public String getTextureName() {
         return textureName;
+    }
+
+    @Nullable
+    @Override
+    public String getObjModel() {
+        return objModel;
+    }
+
+    /**
+     * Whether the door moves to the middle of the block between fences, walls, panes and bars.
+     */
+    protected boolean centersBetweenFences() {
+        return true;
+    }
+
+    @Override
+    public boolean hasSignal(Level level, BlockPos pos, BlockState blockState) {
+        return level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
+    }
+
+    /**
+     * The other door of a double door: on the side away from the hinge, the same block, facing and movement, opposite hinge.
+     */
+    @Nullable
+    @Override
+    public DoorBlockEntity findDoubleDoor(DoorBlockEntity door) {
+        Direction side = door.getFacing().getCounterClockWise();
+        if (door.isHingeLeft()) {
+            side = side.getOpposite();
+        }
+        DoorBlockEntity other = getDoor(door.getLevel(), door.getBlockPos().relative(side));
+        return other != null
+            && other.getBlockState().getBlock() == this
+            && other.getFacing() == door.getFacing()
+            && other.getMovement() == door.getMovement()
+            && other.getState().isOpenOrOpening() == door.getState().isOpenOrOpening()
+            && other.isHingeLeft() != door.isHingeLeft() ? other : null;
     }
 
     /**
@@ -176,7 +224,9 @@ public class MalisisDoorBlock extends DoorBlock implements EntityBlock {
                 door.updatePowered();
             }
         }
-        door.updateCentered();
+        if (centersBetweenFences()) {
+            door.updateCentered();
+        }
     }
 
     //#end Opening and closing

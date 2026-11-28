@@ -21,5 +21,9 @@
   "block.malisisdoors.curtain_brown": "Brown Curtain",
   "block.malisisdoors.curtain_green": "Green Curtain",
   "block.malisisdoors.curtain_red": "Red Curtain",
-  "block.malisisdoors.curtain_black": "Black Curtain"
+  "block.malisisdoors.curtain_black": "Black Curtain",
+  "block.malisisdoors.saloon": "Saloon Door",
+  "block.malisisdoors.vertical_hatch": "Reinforced Door",
+  "block.malisisdoors.sliding_trapdoor": "Sliding Trapdoor",
+  "block.malisisdoors.camo_fence_gate": "Camo Fence Gate"
 }

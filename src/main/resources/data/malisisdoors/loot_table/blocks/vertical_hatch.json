@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "malisisdoors:vertical_hatch",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "malisisdoors:vertical_hatch"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "malisisdoors:blocks/vertical_hatch"
+}

@@ -15,6 +15,10 @@ public final class DoorMovements {
     public static final String SLIDING_UP_DOOR = "sliding_up_door";
     public static final String SLIDING_SPLIT_DOOR = "sliding_split_door";
     public static final String CURTAIN = "curtain";
+    public static final String SLIDING_TRAPDOOR = "sliding_trapdoor";
+    public static final String FENCE_GATE = "fence_gate";
+    public static final String SALOON_DOOR = "saloon_door";
+    public static final String VERTICAL_HATCH = "vertical_hatch";
 
     private static final Map<String, IDoorMovement> MOVEMENTS = new LinkedHashMap<>();
     private static final IDoorMovement DEFAULT;
@@ -25,6 +29,10 @@ public final class DoorMovements {
         register(SLIDING_UP_DOOR, new SlidingUpDoorMovement());
         register(SLIDING_SPLIT_DOOR, new SlidingSplitDoorMovement());
         register(CURTAIN, new CurtainMovement());
+        register(SLIDING_TRAPDOOR, new SlidingTrapDoorMovement());
+        register(FENCE_GATE, new FenceGateMovement());
+        register(SALOON_DOOR, new SaloonDoorMovement());
+        register(VERTICAL_HATCH, new VerticalHatchMovement());
     }
 
     private DoorMovements() {}

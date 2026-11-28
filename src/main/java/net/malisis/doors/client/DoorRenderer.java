@@ -2,24 +2,31 @@ package net.malisis.doors.client;
 
 import static net.malisis.doors.movement.DoorShapes.DOOR_WIDTH;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.jspecify.annotations.Nullable;
-
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.animation.PartAnimation;
-import net.malisis.doors.block.MalisisDoorBlock;
+import net.malisis.doors.animation.Transform;
+import net.malisis.doors.block.IDoorBlock;
+import net.malisis.doors.block.IDoorBlock.DoorModel;
 import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.malisis.doors.movement.DoorParts;
 import net.malisis.doors.movement.DoorShapes;
+import net.malisis.doors.movement.FenceGateMovement;
+import net.malisis.doors.movement.SlidingTrapDoorMovement;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -31,36 +38,49 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws an animated door (1.12.2: DoorRenderer): two panels, one per half, turned to the door's facing and moved by its movement.
- * <p>
- * Each half uses its own texture on its faces (block/[name]_upper and _lower) and strips of the side texture (block/[name]_side)
- * on its edges, mirrored with the hinge.
+ * Draws the animated blocks (1.12.2: DoorRenderer, TrapDoorRenderer, FenceGateRenderer, SaloonDoorRenderer, VerticalHatchRenderer):
+ * their parts turned to the block's facing and moved by its movement, drawn the way the block asks ({@link DoorModel}).
  */
 public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRenderer.State> {
-    /** The width of one strip of the side texture. */
+    /** The width of one strip of a door's side texture. */
     private static final float SIDE_STRIP = 3F / 16F;
+    /** How far a fence gate is lowered in a wall, like vanilla's. */
+    private static final float IN_WALL_DROP = 3F / 16F;
 
     private final SpriteGetter sprites;
-    private final Map<String, Textures> textures = new HashMap<>();
+    private final Map<String, TextureAtlasSprite> spriteCache = new HashMap<>();
+    private final Map<String, ObjModel> models = new HashMap<>();
 
     public DoorRenderer(BlockEntityRendererProvider.Context context) {
         sprites = context.sprites();
     }
 
     public static class State extends BlockEntityRenderState {
+        public DoorModel model = DoorModel.PANELS;
         public String textureName = "";
+        @Nullable
+        public String objModel;
         public boolean hingeLeft;
         public int topLight;
-        public final Matrix4f bottom = new Matrix4f();
-        public final Matrix4f top = new Matrix4f();
+        /** The closed slab of a trapdoor. */
+        public AABB slab = new AABB(0, 0, 0, 1, 1, 1);
+        /** The fence gate's look: the blocks around it, or its own texture when null. */
+        @Nullable
+        public TextureAtlasSprite camo;
+        public int camoColor = 0xFFFFFFFF;
+        /** Each part's place, by part name. */
+        public final Map<String, Matrix4f> parts = new HashMap<>();
     }
-
-    private record Textures(TextureAtlasSprite upper, TextureAtlasSprite lower, TextureAtlasSprite side) {}
 
     @Override
     public State createRenderState() {
@@ -71,11 +91,25 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
     public void extractRenderState(DoorBlockEntity door, State state, float partialTick, Vec3 cameraPosition,
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(door, state, partialTick, cameraPosition, breakProgress);
-        state.textureName = door.getBlockState().getBlock() instanceof MalisisDoorBlock block ? block.getTextureName() : "";
+        BlockState blockState = door.getBlockState();
+        if (!(blockState.getBlock() instanceof IDoorBlock block)) {
+            state.parts.clear();
+            return;
+        }
+        Level level = door.getLevel();
+        state.model = block.getDoorModel();
+        state.textureName = block.getTextureName();
+        state.objModel = block.getObjModel();
         state.hingeLeft = door.isHingeLeft();
-        state.topLight = door.getLevel() != null ? LightCoordsUtil.getLightCoords(door.getLevel(), door.getBlockPos().above()) : state.lightCoords;
+        state.topLight = level != null ? LightCoordsUtil.getLightCoords(level, door.getBlockPos().above()) : state.lightCoords;
+        if (state.model == DoorModel.TRAPDOOR) {
+            state.slab = SlidingTrapDoorMovement.slab(door);
+        }
+        if (state.model == DoorModel.FENCE_GATE) {
+            findCamo(door, state);
+        }
 
-        // Turned to the facing around the block center, then moved to the middle of the block when centered
+        // Turned to the facing around the block center, moved to the middle of the block when centered, lowered in walls
         Matrix4f base = new Matrix4f()
             .translate(0.5F, 0, 0.5F)
             .rotateY((float) Math.toRadians(DoorShapes.facingAngle(door.getFacing())))
@@ -83,18 +117,72 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         if (door.isCentered()) {
             base.translate(0, 0, DoorShapes.CENTER_OFFSET);
         }
+        if (blockState.hasProperty(FenceGateBlock.IN_WALL) && blockState.getValue(FenceGateBlock.IN_WALL)) {
+            base.translate(0, -IN_WALL_DROP, 0);
+        }
+        Transform modelTransform = door.getMovement().getModelTransform(door);
+        if (modelTransform != null) {
+            modelTransform.apply(base, 1);
+        }
+
         float progress = door.getOpenProgress(partialTick);
         List<PartAnimation> animations = door.getMovement().getAnimations(door);
-        animate(state.bottom.set(base), DoorParts.BOTTOM, animations, progress);
-        animate(state.top.set(base), DoorParts.TOP, animations, progress);
+        state.parts.clear();
+        for (String part : partNames(state)) {
+            Matrix4f matrix = new Matrix4f(base);
+            for (PartAnimation animation : animations) {
+                if (animation.appliesTo(part)) {
+                    animation.transform().apply(matrix, progress);
+                }
+            }
+            state.parts.put(part, matrix);
+        }
     }
 
-    private static void animate(Matrix4f matrix, String part, List<PartAnimation> animations, float progress) {
-        for (PartAnimation animation : animations) {
-            if (animation.appliesTo(part)) {
-                animation.transform().apply(matrix, progress);
-            }
+    private List<String> partNames(State state) {
+        return switch (state.model) {
+            case PANELS -> List.of(DoorParts.BOTTOM, DoorParts.TOP);
+            case OBJ -> state.objModel != null ? new ArrayList<>(getModel(state.objModel).parts().keySet()) : List.of();
+            case TRAPDOOR -> List.of(DoorParts.BOTTOM);
+            case FENCE_GATE -> List.of(FenceGateMovement.LEFT, FenceGateMovement.RIGHT);
+        };
+    }
+
+    /**
+     * A fence gate looks like the blocks on both its sides when they are the same (past a double gate), like 1.12.2's camo gate.
+     */
+    private static void findCamo(DoorBlockEntity door, State state) {
+        state.camo = null;
+        state.camoColor = 0xFFFFFFFF;
+        if (!(door.getLevel() instanceof BlockAndTintGetter level)) {
+            return;
         }
+        Direction side = door.getFacing().getClockWise();
+        DoorBlockEntity other = door.getDoubleDoor();
+        BlockPos first = beside(door, other, side);
+        BlockPos second = beside(door, other, side.getOpposite());
+        BlockState firstState = level.getBlockState(first);
+        if (firstState.isAir() || !firstState.equals(level.getBlockState(second))) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        state.camo = minecraft.getModelManager().getBlockStateModelSet().getParticleMaterial(firstState, level, first).sprite();
+        BlockTintSource tint = minecraft.getBlockColors().getTintSource(firstState, 0);
+        if (tint != null) {
+            state.camoColor = 0xFF000000 | tint.colorInWorld(firstState, level, first);
+        }
+    }
+
+    /**
+     * The block beside the gate on one side, past its double gate if it is that way.
+     */
+    private static BlockPos beside(DoorBlockEntity door, @Nullable DoorBlockEntity other, Direction direction) {
+        BlockPos pos = door.getBlockPos().relative(direction);
+        return other != null && other.getBlockPos().equals(pos) ? pos.relative(direction) : pos;
+    }
+
+    private ObjModel getModel(String name) {
+        return models.computeIfAbsent(name, ObjModel::load);
     }
 
     @Override
@@ -105,30 +193,59 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        Textures doorTextures = getTextures(state.textureName);
-        poseStack.pushPose();
-        poseStack.mulPose(state.bottom);
-        submitHalf(poseStack, collector, doorTextures.lower(), doorTextures.side(), false, state.hingeLeft, state.lightCoords);
-        poseStack.popPose();
-        poseStack.pushPose();
-        poseStack.mulPose(state.top);
-        submitHalf(poseStack, collector, doorTextures.upper(), doorTextures.side(), true, state.hingeLeft, state.topLight);
-        poseStack.popPose();
+        switch (state.model) {
+            case PANELS -> submitPanels(state, poseStack, collector);
+            case OBJ -> submitObj(state, poseStack, collector);
+            case TRAPDOOR -> submitPart(state, DoorParts.BOTTOM, poseStack, collector, sprite(state.textureName), 0xFFFFFFFF, state.lightCoords,
+                (pose, buffer, sprite, color, light) -> box(pose, buffer, sprite, color, light, state.slab));
+            case FENCE_GATE -> {
+                TextureAtlasSprite sprite = state.camo != null ? state.camo : sprite(state.textureName);
+                for (String half : List.of(FenceGateMovement.LEFT, FenceGateMovement.RIGHT)) {
+                    boolean left = half.equals(FenceGateMovement.LEFT);
+                    submitPart(state, half, poseStack, collector, sprite, state.camoColor, state.lightCoords,
+                        (pose, buffer, s, color, light) -> fenceGateHalf(pose, buffer, s, color, light, left));
+                }
+            }
+        }
     }
 
-    private Textures getTextures(String name) {
-        return textures.computeIfAbsent(name, n -> new Textures(sprite(n + "_upper"), sprite(n + "_lower"), sprite(n + "_side")));
+    @FunctionalInterface
+    private interface Geometry {
+        void draw(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light);
+    }
+
+    private static void submitPart(State state, String part, PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, int color,
+                                   int light, Geometry geometry) {
+        Matrix4f matrix = state.parts.get(part);
+        if (matrix == null) {
+            return;
+        }
+        poseStack.pushPose();
+        poseStack.mulPose(matrix);
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(sprite.atlasLocation()),
+            (pose, buffer) -> geometry.draw(pose, buffer, sprite, color, light));
+        poseStack.popPose();
     }
 
     private TextureAtlasSprite sprite(String path) {
-        return sprites.get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, MalisisDoors.id("block/" + path)));
+        return spriteCache.computeIfAbsent(path, p -> sprites.get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, MalisisDoors.id("block/" + p))));
+    }
+
+    //#region Door panels
+
+    private void submitPanels(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        TextureAtlasSprite side = sprite(state.textureName + "_side");
+        submitPart(state, DoorParts.BOTTOM, poseStack, collector, sprite(state.textureName + "_lower"), 0xFFFFFFFF, state.lightCoords,
+            (pose, buffer, face, color, light) -> panel(pose, buffer, face, side, false, state.hingeLeft, light));
+        submitPart(state, DoorParts.TOP, poseStack, collector, sprite(state.textureName + "_upper"), 0xFFFFFFFF, state.topLight,
+            (pose, buffer, face, color, light) -> panel(pose, buffer, face, side, true, state.hingeLeft, light));
     }
 
     /**
-     * Draws one half: a door-thick panel, its faces with the half's texture, its edges with strips of the side texture.
+     * One door half: a door-thick panel, its faces with the half's texture, its edges with strips of the side texture.
      */
-    private static void submitHalf(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite face, TextureAtlasSprite side,
-                                   boolean top, boolean hingeLeft, int light) {
+    private static void panel(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite face, TextureAtlasSprite side, boolean top,
+                              boolean hingeLeft, int light) {
         float x0 = 0, x1 = 1;
         float y0 = top ? 1 : 0, y1 = y0 + 1;
         // Slightly thinner than the door width, so it doesn't flicker against the blocks around it
@@ -140,18 +257,16 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
             west = east;
             east = swap;
         }
-        int westStrip = west, eastStrip = east;
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(face.atlasLocation()), (pose, buffer) -> {
-            // North and south: the whole texture, mirrored with the hinge
-            quad(pose, buffer, light, 0, 0, -1, uv(face, 0, 1, hingeLeft), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
-            quad(pose, buffer, light, 0, 0, 1, uv(face, 0, 1, hingeLeft), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
-            // West and east: a strip each
-            quad(pose, buffer, light, -1, 0, 0, strip(side, westStrip), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
-            quad(pose, buffer, light, 1, 0, 0, strip(side, eastStrip), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
-            // Up and down: the first strip, lying along the door
-            quad(pose, buffer, light, 0, 1, 0, lyingStrip(side, hingeLeft), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
-            quad(pose, buffer, light, 0, -1, 0, lyingStrip(side, hingeLeft), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
-        });
+        int color = 0xFFFFFFFF;
+        // North and south: the whole texture, mirrored with the hinge
+        quad(pose, buffer, color, light, 0, 0, -1, uv(face, 0, 1, hingeLeft), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+        quad(pose, buffer, color, light, 0, 0, 1, uv(face, 0, 1, hingeLeft), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+        // West and east: a strip each
+        quad(pose, buffer, color, light, -1, 0, 0, strip(side, west), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+        quad(pose, buffer, color, light, 1, 0, 0, strip(side, east), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+        // Up and down: the first strip, lying along the door
+        quad(pose, buffer, color, light, 0, 1, 0, lyingStrip(side, hingeLeft), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, -1, 0, lyingStrip(side, hingeLeft), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
     }
 
     /**
@@ -176,10 +291,106 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         return new float[] { u0, v0, u1, v0, u1, v1, u0, v1 };
     }
 
-    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int light, int nx, int ny, int nz, float[] uv, float... corners) {
+    //#end Door panels
+
+    //#region OBJ models
+
+    private void submitObj(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        if (state.objModel == null) {
+            return;
+        }
+        TextureAtlasSprite sprite = sprite(state.textureName);
+        getModel(state.objModel).parts().forEach((part, quads) -> submitPart(state, part, poseStack, collector, sprite, 0xFFFFFFFF, state.lightCoords,
+            (pose, buffer, s, color, light) -> {
+                for (ObjModel.Quad quad : quads) {
+                    objQuad(pose, buffer, s, light, quad.corners());
+                }
+            }));
+    }
+
+    private static void objQuad(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int light, float[][] corners) {
+        // The face normal, from two edges
+        float ax = corners[1][0] - corners[0][0], ay = corners[1][1] - corners[0][1], az = corners[1][2] - corners[0][2];
+        float bx = corners[2][0] - corners[0][0], by = corners[2][1] - corners[0][1], bz = corners[2][2] - corners[0][2];
+        float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+        float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (length > 0) {
+            nx /= length;
+            ny /= length;
+            nz /= length;
+        }
+        for (float[] corner : corners) {
+            buffer.addVertex(pose, corner[0], corner[1], corner[2])
+                .setColor(0xFFFFFFFF)
+                .setUv(sprite.getU(corner[3]), sprite.getV(corner[4]))
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(pose, nx, ny, nz);
+        }
+    }
+
+    //#end OBJ models
+
+    //#region Boxes: trapdoors and fence gates
+
+    /**
+     * One fence gate half, along X through the middle of the block (1.12.2 FenceGateRenderer's shapes): the post, the inner upright and
+     * two rails. The left half is the right one turned around the block center.
+     */
+    private static void fenceGateHalf(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, boolean left) {
+        float w = 0.125F, w2 = 0.1875F, z0 = 0.5F - w / 2, z1 = 0.5F + w / 2;
+        AABB[] boxes = {
+            // Post, inner upright, bottom rail, top rail
+            new AABB(0, 0.3125F, z0, w, 1, z1),
+            new AABB(0.5F - w, 0.375F, z0, 0.5F, 0.375F + 3 * w2, z1),
+            new AABB(w, 0.375F, z0, 3 * w, 0.375F + w2, z1),
+            new AABB(w, 0.375F + 2 * w2, z0, 3 * w, 0.375F + 3 * w2, z1)
+        };
+        for (AABB box : boxes) {
+            box(pose, buffer, sprite, color, light, left ? new AABB(1 - box.maxX, box.minY, 1 - box.maxZ, 1 - box.minX, box.maxY, 1 - box.minZ) : box);
+        }
+    }
+
+    /**
+     * A box with the texture mapped by position, like a block model's default UVs.
+     */
+    private static void box(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, AABB box) {
+        float x0 = (float) box.minX, y0 = (float) box.minY, z0 = (float) box.minZ;
+        float x1 = (float) box.maxX, y1 = (float) box.maxY, z1 = (float) box.maxZ;
+        quad(pose, buffer, color, light, 0, 0, -1, area(sprite, 1 - x1, 1 - y1, 1 - x0, 1 - y0), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+        quad(pose, buffer, color, light, 0, 0, 1, area(sprite, x0, 1 - y1, x1, 1 - y0), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+        quad(pose, buffer, color, light, -1, 0, 0, area(sprite, z0, 1 - y1, z1, 1 - y0), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+        quad(pose, buffer, color, light, 1, 0, 0, area(sprite, 1 - z1, 1 - y1, 1 - z0, 1 - y0), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, 1, 0, area(sprite, x0, z0, x1, z1), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, -1, 0, area(sprite, x0, 1 - z1, x1, 1 - z0), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+    }
+
+    /**
+     * The corner UVs for an area of the texture (0 to 1, wrapped into the texture when outside).
+     */
+    private static float[] area(TextureAtlasSprite sprite, float u0, float v0, float u1, float v1) {
+        float su0 = sprite.getU(wrap(u0, u1, true)), su1 = sprite.getU(wrap(u0, u1, false));
+        float sv0 = sprite.getV(wrap(v0, v1, true)), sv1 = sprite.getV(wrap(v0, v1, false));
+        return new float[] { su0, sv0, su0, sv1, su1, sv1, su1, sv0 };
+    }
+
+    /**
+     * Keeps an area inside the texture: boxes reaching out of the block reuse the texture.
+     */
+    private static float wrap(float from, float to, boolean start) {
+        float shift = (float) Math.floor(Math.min(from, to));
+        if (Math.max(from, to) - shift > 1) {
+            shift = Math.max(from, to) - 1;
+        }
+        return Math.clamp((start ? from : to) - shift, 0F, 1F);
+    }
+
+    //#end Boxes
+
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int color, int light, int nx, int ny, int nz, float[] uv, float... corners) {
         for (int corner = 0; corner < 4; ++corner) {
             buffer.addVertex(pose, corners[corner * 3], corners[corner * 3 + 1], corners[corner * 3 + 2])
-                .setColor(0xFFFFFFFF)
+                .setColor(color)
                 .setUv(uv[corner * 2], uv[corner * 2 + 1])
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)

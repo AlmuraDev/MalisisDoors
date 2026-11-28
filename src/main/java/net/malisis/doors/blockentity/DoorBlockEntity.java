@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.DoorState;
-import net.malisis.doors.block.MalisisDoorBlock;
+import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
 import net.malisis.doors.registry.MDBlockEntities;
@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
@@ -35,10 +36,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 /**
- * The bottom half of a Malisis door (1.12.2: DoorTileEntity): its settings, where it is in its movement, and when the movement
- * started. The server runs the movement and sends each change to clients, which play the animation from their own clock.
+ * An animated door, trapdoor or fence gate, on its (bottom) block (1.12.2: DoorTileEntity): its settings, where it is in its movement,
+ * and when the movement started. The server runs the movement and sends each change to clients, which play the animation from their
+ * own clock.
  * <p>
- * Saved with the 1.12.2 keys (the descriptor's, plus state and centered).
+ * Saved with the 1.12.2 keys (the descriptor's, plus state and centered), and backward for saloon doors.
  */
 public class DoorBlockEntity extends BlockEntity {
     /** The area where players open a door with proximity detection, for a door facing south (1.12.2: DETECT). */
@@ -47,6 +49,7 @@ public class DoorBlockEntity extends BlockEntity {
     private DoorDescriptor descriptor;
     private DoorState state = DoorState.CLOSED;
     private boolean centered;
+    private boolean backward;
     private boolean powered;
     /** The game time when the current movement started, as if it had started from fully closed or open. */
     private long movementStart = Long.MIN_VALUE;
@@ -54,10 +57,21 @@ public class DoorBlockEntity extends BlockEntity {
     public DoorBlockEntity(BlockPos pos, BlockState blockState) {
         // Client chunk packets can pass a shared mutable position
         super(MDBlockEntities.DOOR.get(), pos.immutable(), blockState);
-        descriptor = blockState.getBlock() instanceof MalisisDoorBlock door ? door.getDefaultDescriptor().copy() : new DoorDescriptor();
-        if (blockState.hasProperty(DoorBlock.OPEN) && blockState.getValue(DoorBlock.OPEN)) {
+        descriptor = blockState.getBlock() instanceof IDoorBlock door ? door.getDefaultDescriptor().copy() : new DoorDescriptor();
+        if (blockState.hasProperty(BlockStateProperties.OPEN) && blockState.getValue(BlockStateProperties.OPEN)) {
             state = DoorState.OPENED;
         }
+    }
+
+    /**
+     * Whether a saloon door swings away from the side it was pushed from, rather than towards it.
+     */
+    public boolean isBackward() {
+        return backward;
+    }
+
+    public void setBackward(boolean backward) {
+        this.backward = backward;
     }
 
     public DoorDescriptor getDescriptor() {
@@ -91,7 +105,7 @@ public class DoorBlockEntity extends BlockEntity {
 
     public Direction getFacing() {
         BlockState blockState = getBlockState();
-        return blockState.hasProperty(DoorBlock.FACING) ? blockState.getValue(DoorBlock.FACING) : Direction.SOUTH;
+        return blockState.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? blockState.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.SOUTH;
     }
 
     public boolean isHingeLeft() {
@@ -196,28 +210,14 @@ public class DoorBlockEntity extends BlockEntity {
     //#region Double doors
 
     /**
-     * Gets the other door of a double door: on the side away from the hinge, the same block, facing and movement, opposite hinge.
+     * Gets the door that opens and closes with this one, as its block finds it.
      */
     @Nullable
     public DoorBlockEntity getDoubleDoor() {
-        if (level == null || !descriptor.isDoubleDoor()) {
+        if (level == null || !descriptor.isDoubleDoor() || !(getBlockState().getBlock() instanceof IDoorBlock block)) {
             return null;
         }
-        Direction side = getFacing().getCounterClockWise();
-        if (isHingeLeft()) {
-            side = side.getOpposite();
-        }
-        DoorBlockEntity other = MalisisDoorBlock.getDoor(level, worldPosition.relative(side));
-        return isMatchingDoubleDoor(other) ? other : null;
-    }
-
-    private boolean isMatchingDoubleDoor(@Nullable DoorBlockEntity other) {
-        return other != null
-            && other.getBlockState().getBlock() == getBlockState().getBlock()
-            && other.getFacing() == getFacing()
-            && other.getMovement() == getMovement()
-            && other.state.isOpenOrOpening() == state.isOpenOrOpening()
-            && other.isHingeLeft() != isHingeLeft();
+        return block.findDoubleDoor(this);
     }
 
     //#end Double doors
@@ -225,13 +225,13 @@ public class DoorBlockEntity extends BlockEntity {
     //#region Redstone and neighbors
 
     /**
-     * Reads the redstone power of both halves and opens or closes the door when it changes (server only).
+     * Reads the redstone power and opens or closes the door when it changes (server only).
      */
     public void updatePowered() {
-        if (level == null) {
+        if (level == null || !(getBlockState().getBlock() instanceof IDoorBlock block)) {
             return;
         }
-        boolean nowPowered = level.hasNeighborSignal(worldPosition) || level.hasNeighborSignal(worldPosition.above());
+        boolean nowPowered = block.hasSignal(level, worldPosition, getBlockState());
         boolean wasPowered = powered;
         powered = nowPowered;
         if (wasPowered && !nowPowered && !isDoubleDoorPowered()) {
@@ -363,6 +363,7 @@ public class DoorBlockEntity extends BlockEntity {
         descriptor.read(input);
         DoorState newState = DoorState.byOrdinal(input.getIntOr("state", state.ordinal()));
         centered = input.getBooleanOr("centered", false);
+        backward = input.getBooleanOr("backward", false);
         // Chunks load block entities before they have a level (see setLevel): a movement is then played from its start
         if (level != null && level.isClientSide() && newState.isMoving() && newState != oldState) {
             movementStart = startOfMovement(oldState, level.getGameTime());
@@ -378,6 +379,7 @@ public class DoorBlockEntity extends BlockEntity {
         descriptor.write(output);
         output.putInt("state", state.ordinal());
         output.putBoolean("centered", centered);
+        output.putBoolean("backward", backward);
     }
 
     @Override

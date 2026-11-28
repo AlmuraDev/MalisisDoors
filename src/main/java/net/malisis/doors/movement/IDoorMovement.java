@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import net.malisis.doors.animation.PartAnimation;
+import net.malisis.doors.animation.Transform;
 import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.minecraft.world.phys.AABB;
 
@@ -36,4 +37,13 @@ public interface IDoorMovement {
      * Gets how the parts move while opening: progress 0 is closed and 1 open; closing plays it backwards.
      */
     List<PartAnimation> getAnimations(DoorBlockEntity door);
+
+    /**
+     * Gets how the model is placed before it moves (a model drawn for one hinge side turned for the other, for instance), or null.
+     * It is applied in full (progress 1).
+     */
+    @Nullable
+    default Transform getModelTransform(DoorBlockEntity door) {
+        return null;
+    }
 }

@@ -3,6 +3,8 @@
     "malisisdoors:iron_sliding_door",
     "malisisdoors:jail_door",
     "malisisdoors:laboratory_door",
-    "malisisdoors:factory_door"
+    "malisisdoors:factory_door",
+    "malisisdoors:vertical_hatch",
+    "malisisdoors:sliding_trapdoor"
   ]
 }

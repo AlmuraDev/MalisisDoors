@@ -15,7 +15,7 @@ public final class MDBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> REGISTER = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MalisisDoors.MOD_ID);
 
     /**
-     * The bottom half of every animated door (1.12.2: DoorTileEntity). Blocks register first, so they are all known here.
+     * Every animated door, trapdoor and fence gate (1.12.2: DoorTileEntity and its subclasses). Blocks register first, so they are all known here.
      */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoorBlockEntity>> DOOR = REGISTER.register("door",
         () -> new BlockEntityType<>(DoorBlockEntity::new, doorBlocks()));
@@ -23,6 +23,6 @@ public final class MDBlockEntities {
     private MDBlockEntities() {}
 
     private static Set<Block> doorBlocks() {
-        return MDBlocks.doors().stream().map(DeferredHolder::get).collect(Collectors.toUnmodifiableSet());
+        return MDBlocks.animatedBlocks().stream().map(DeferredHolder::get).collect(Collectors.toUnmodifiableSet());
     }
 }

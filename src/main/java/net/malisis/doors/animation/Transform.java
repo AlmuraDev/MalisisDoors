@@ -37,11 +37,25 @@ public interface Transform {
     }
 
     /**
+     * This transform eased in and out (1.12.2: Transformation.SINUSOIDAL).
+     */
+    default Transform sinusoidal() {
+        return (matrix, progress) -> apply(matrix, (float) (1 - Math.cos(Math.PI * progress)) / 2);
+    }
+
+    /**
      * Turns by up to <code>degrees</code> around an axis through a pivot (1.12.2: Rotation with an offset from the block center).
      */
     static Transform rotate(float degrees, float axisX, float axisY, float axisZ, float pivotX, float pivotY, float pivotZ) {
+        return rotate(0, degrees, axisX, axisY, axisZ, pivotX, pivotY, pivotZ);
+    }
+
+    /**
+     * Turns from one angle to another around an axis through a pivot.
+     */
+    static Transform rotate(float fromDegrees, float toDegrees, float axisX, float axisY, float axisZ, float pivotX, float pivotY, float pivotZ) {
         return (matrix, progress) -> matrix.translate(pivotX, pivotY, pivotZ)
-            .rotate((float) Math.toRadians(degrees * progress), axisX, axisY, axisZ)
+            .rotate((float) Math.toRadians(fromDegrees + (toDegrees - fromDegrees) * progress), axisX, axisY, axisZ)
             .translate(-pivotX, -pivotY, -pivotZ);
     }
 
