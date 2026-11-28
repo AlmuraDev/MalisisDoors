@@ -28,7 +28,9 @@ public interface IDoorBlock {
         /** A 3x3 door's two leaves, one texture over the whole door. */
         BIG_3X3,
         /** The rusty hatch's OBJ model: its parts with their own textures, and rungs down its shaft. */
-        RUSTY_HATCH
+        RUSTY_HATCH,
+        /** A garage door panel, the top one of its column with the door's top texture on its faces. */
+        GARAGE
     }
 
     /**

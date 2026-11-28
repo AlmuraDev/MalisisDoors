@@ -17,6 +17,7 @@ import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.animation.PartAnimation;
 import net.malisis.doors.animation.Transform;
 import net.malisis.doors.block.BigDoorBlock;
+import net.malisis.doors.block.GarageDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.RustyHatchBlock;
 import net.malisis.doors.movement.RustyHatchMovement;
@@ -89,6 +90,8 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         public TextureAtlasSprite frame;
         /** Each part's place, by part name. */
         public final Map<String, Matrix4f> parts = new HashMap<>();
+        /** Whether a garage door panel is the top of its column. */
+        public boolean garageTop;
         /** Where a rusty hatch's rungs are drawn. */
         public final List<Matrix4f> rungs = new ArrayList<>();
     }
@@ -140,6 +143,8 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         if (blockState.hasProperty(FenceGateBlock.IN_WALL) && blockState.getValue(FenceGateBlock.IN_WALL)) {
             base.translate(0, -IN_WALL_DROP, 0);
         }
+        state.garageTop = level != null && blockState.getBlock() instanceof GarageDoorBlock
+            && GarageDoorBlock.getTop(level, door.getBlockPos(), door.getFacing()).equals(door.getBlockPos());
         state.rungs.clear();
         if (blockState.getBlock() instanceof RustyHatchBlock && level != null) {
             // The shaft's rungs: the model's ladder in each block that has them, placed like 1.12.2's rusty ladder
@@ -177,6 +182,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
             case FENCE_GATE -> List.of(FenceGateMovement.LEFT, FenceGateMovement.RIGHT);
             case BIG_3X3 -> List.of(LEFT_LEAF, RIGHT_LEAF);
             case RUSTY_HATCH -> List.of(RustyHatchMovement.DOOR, RustyHatchMovement.HANDLE, FRAME);
+            case GARAGE -> List.of(GARAGE_PANEL);
         };
     }
 
@@ -224,6 +230,10 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         if (block instanceof BigDoorBlock) {
             return new AABB(door.getBlockPos()).inflate(5, 0, 5).expandTowards(0, 5, 0);
         }
+        if (block instanceof GarageDoorBlock) {
+            // Panels roll back along the ceiling, as far as their column is high
+            return new AABB(door.getBlockPos()).inflate(16, 0, 16).expandTowards(0, 16, 0);
+        }
         // A rusty hatch's shaft goes 2 blocks up or down
         return block instanceof RustyHatchBlock ? new AABB(door.getBlockPos()).inflate(2, 3, 2)
             : new AABB(door.getBlockPos()).inflate(1, 0, 1).expandTowards(0, 2, 0);
@@ -235,6 +245,12 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
             case PANELS -> submitPanels(state, poseStack, collector);
             case OBJ -> submitObj(state, poseStack, collector);
             case RUSTY_HATCH -> submitRustyHatch(state, poseStack, collector);
+            case GARAGE -> {
+                TextureAtlasSprite base = sprite(state.textureName);
+                TextureAtlasSprite front = state.garageTop ? sprite(state.textureName + "_top") : base;
+                submitPart(state, GARAGE_PANEL, poseStack, collector, base, 0xFFFFFFFF, state.lightCoords,
+                    (pose, buffer, s, color, light) -> garagePanel(pose, buffer, base, front, light));
+            }
             case TRAPDOOR -> submitPart(state, DoorParts.BOTTOM, poseStack, collector, sprite(state.textureName), 0xFFFFFFFF, state.lightCoords,
                 (pose, buffer, sprite, color, light) -> box(pose, buffer, sprite, color, light, state.slab));
             case FENCE_GATE -> {
@@ -253,6 +269,22 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
                     (pose, buffer, s, color, light) -> leaf3x3(pose, buffer, s, light, 0.5F, 2));
             }
         }
+    }
+
+    private static final String GARAGE_PANEL = "panel";
+
+    /**
+     * A garage door panel in the middle of its block: the front and back with the panel's face texture, the rest with its own.
+     */
+    private static void garagePanel(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite base, TextureAtlasSprite front, int light) {
+        float x0 = 0, x1 = 1, y0 = 0, y1 = 1, z0 = 0.5F - DOOR_WIDTH / 2, z1 = 0.5F + DOOR_WIDTH / 2;
+        int color = 0xFFFFFFFF;
+        quad(pose, buffer, color, light, 0, 0, -1, area(front, 0, 0, 1, 1), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+        quad(pose, buffer, color, light, 0, 0, 1, area(front, 0, 0, 1, 1), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+        quad(pose, buffer, color, light, -1, 0, 0, area(base, z0, 0, z1, 1), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+        quad(pose, buffer, color, light, 1, 0, 0, area(base, z0, 0, z1, 1), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, 1, 0, area(base, 0, z0, 1, z1), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, -1, 0, area(base, 0, z0, 1, z1), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
     }
 
     private static final String LEFT_LEAF = "left";

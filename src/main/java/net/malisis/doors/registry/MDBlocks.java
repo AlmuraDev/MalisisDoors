@@ -15,6 +15,8 @@ import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.CamoFenceGateBlock;
 import net.malisis.doors.block.DoorPartBlock;
 import net.malisis.doors.block.IDoorBlock;
+import net.malisis.doors.block.ForcefieldBlock;
+import net.malisis.doors.block.GarageDoorBlock;
 import net.malisis.doors.block.MalisisDoorBlock;
 import net.malisis.doors.block.RustyHatchBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -120,6 +122,18 @@ public final class MDBlocks {
         MDItems.REGISTER.registerItem("rusty_ladder", properties -> new BlockItem(RUSTY_LADDER.get(), properties),
             () -> new Item.Properties().useBlockDescriptionPrefix());
     }
+
+    /** A garage door panel: redstone opens its column and the columns beside it. */
+    public static final DeferredBlock<GarageDoorBlock> GARAGE_DOOR = animated("garage_door", 2.0F, Material.WOOD,
+        properties -> new GarageDoorBlock(new DoorDescriptor().setMovement(DoorMovements.GARAGE_DOOR).setSound(DoorSounds.SILENT_DOOR)
+            .setDoubleDoor(false).setRedstoneBehavior(RedstoneBehavior.REDSTONE_ONLY), properties), false);
+
+    // 1.12.2: forcefieldDoor, made with the forcefield controller (no item); it can't be broken, only taken down with the controller
+    public static final DeferredBlock<ForcefieldBlock> FORCEFIELD = REGISTER.registerBlock("forcefield", ForcefieldBlock::new,
+        () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.ANVIL)
+            .noOcclusion().noLootTable().emissiveRendering(state -> true).pushReaction(PushReaction.IMMOVEABLE)
+            .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false));
 
     private MDBlocks() {}
 

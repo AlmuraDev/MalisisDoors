@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x,open=false": { "model": "malisisdoors:block/forcefield_x" },
+    "axis=x,open=true": { "model": "malisisdoors:block/forcefield_open" },
+    "axis=y,open=false": { "model": "malisisdoors:block/forcefield_y" },
+    "axis=y,open=true": { "model": "malisisdoors:block/forcefield_open" },
+    "axis=z,open=false": { "model": "malisisdoors:block/forcefield_z" },
+    "axis=z,open=true": { "model": "malisisdoors:block/forcefield_open" }
+  }
+}

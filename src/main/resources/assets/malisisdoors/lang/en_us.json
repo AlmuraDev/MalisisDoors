@@ -40,5 +40,8 @@
   "block.malisisdoors.door_part": "Big Door",
   "block.malisisdoors.rusty_hatch": "Rusty Hatch",
   "block.malisisdoors.rusty_ladder": "Rusty Ladder",
-  "item.malisisdoors.rusty_handle": "Rusty Handle"
+  "item.malisisdoors.rusty_handle": "Rusty Handle",
+  "block.malisisdoors.garage_door": "Garage Door",
+  "block.malisisdoors.forcefield": "Forcefield",
+  "item.malisisdoors.forcefield_item": "Forcefield Controller"
 }

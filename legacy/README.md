@@ -39,6 +39,15 @@ Batch 4 (rusty hatch):
 - Movement: `rusty_hatch`
 - The ladder recipe changed to `A A / AAA / A A` (iron): 1.12.2's was the same as the reinforced door's
 
+Batch 5 (garage door, forcefield):
+
+- Garage door: columns of panels opened by redstone, the columns beside them opening too; panels rise, tip onto the
+  ceiling and roll back (movement `garage_door`)
+- Forcefield (1.12.2 `forcefieldDoor`, now `forcefield`) and its controller (`forcefieldItem`, now `forcefield_item`):
+  each block keeps its axis and open state instead of one block entity for the wall; the 50 frames are one animated
+  texture, one tile per block (1.12.2 stretched a tile over 3 blocks); the controller's icon shows when a first corner
+  is set (1.12.2 also turned red or green while aiming)
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
@@ -51,7 +60,6 @@ Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `au
 - Hi-tech door
 - A 3D item icon for the rusty handle (it shows the rusty iron texture for now; 1.12.2 had no icon for it)
 - A proper item icon for the reinforced door (it uses its model's texture sheet for now)
-- Garage door, forcefield
 - Door factory, custom door, digicode (Strata screens); door items keeping their descriptor
 - Animated vanilla doors, trapdoors and fence gates (`modifyVanillaDoors`, mixins)
 - Doors connecting to fences and panes (1.12.2 isSideSolid)

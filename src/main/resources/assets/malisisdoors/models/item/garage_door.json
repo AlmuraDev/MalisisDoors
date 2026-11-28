@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "malisisdoors:block/garage_door",
+    "front": "malisisdoors:block/garage_door_top",
+    "side": "malisisdoors:block/garage_door"
+  },
+  "elements": [
+    {
+      "from": [ 0, 0, 6.5 ],
+      "to": [ 16, 16, 9.5 ],
+      "faces": {
+        "north": { "uv": [ 0, 0, 16, 16 ], "texture": "#front" },
+        "south": { "uv": [ 0, 0, 16, 16 ], "texture": "#front" },
+        "west": { "uv": [ 6.5, 0, 9.5, 16 ], "texture": "#side" },
+        "east": { "uv": [ 6.5, 0, 9.5, 16 ], "texture": "#side" },
+        "up": { "uv": [ 0, 6.5, 16, 9.5 ], "texture": "#side" },
+        "down": { "uv": [ 0, 6.5, 16, 9.5 ], "texture": "#side" }
+      }
+    }
+  ]
+}
