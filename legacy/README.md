@@ -48,6 +48,15 @@ Batch 5 (garage door, forcefield):
   texture, one tile per block (1.12.2 stretched a tile over 3 blocks); the controller's icon shows when a first corner
   is set (1.12.2 also turned red or green while aiming)
 
+Batch 6 (door factory, custom door, digicode):
+
+- Door factory (`door_factory`) with its slots and settings, its screen on Strata (a StrataContainerScreen);
+  custom door (1.12.2 `customDoor`, now `custom_door`) made from a frame and two materials (also fire, nether portal,
+  water and lava); modified doors keep their settings on the item (`malisisdoors:door_settings`), unchanged ones stay
+  stackable; wooden 3x3 doors take a wood from the factory
+- Digicode screen on Strata; the server checks the code (1.12.2 trusted the client)
+- Strata is a required client dependency (compileOnly + localRuntime, like Almura 4.0)
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
@@ -60,7 +69,7 @@ Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `au
 - Hi-tech door
 - A 3D item icon for the rusty handle (it shows the rusty iron texture for now; 1.12.2 had no icon for it)
 - A proper item icon for the reinforced door (it uses its model's texture sheet for now)
-- Door factory, custom door, digicode (Strata screens); door items keeping their descriptor
+- A custom door's light from its materials (1.12.2: lava made it glow), and its own item icon
 - Animated vanilla doors, trapdoors and fence gates (`modifyVanillaDoors`, mixins)
 - Doors connecting to fences and panes (1.12.2 isSideSolid)
 - The other languages

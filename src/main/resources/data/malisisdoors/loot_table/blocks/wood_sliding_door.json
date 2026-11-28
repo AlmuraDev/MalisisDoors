@@ -8,6 +8,14 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "malisisdoors:door_settings",
+              "malisisdoors:custom_door"
+            ],
+            "source": "block_entity"
+          },
           "condition": {
             "type": "minecraft:match_block",
             "blocks": "malisisdoors:wood_sliding_door",

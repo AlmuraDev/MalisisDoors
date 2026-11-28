@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
 
+import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.MalisisDoors;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -56,6 +57,31 @@ public final class MDDataComponents {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ForcefieldStart>> FORCEFIELD_START = REGISTER.registerComponentType("forcefield_start",
         builder -> builder.persistent(ForcefieldStart.CODEC).networkSynchronized(ForcefieldStart.STREAM_CODEC));
+
+    /**
+     * A door item's settings, as the door factory set them (1.12.2: the descriptor in the item NBT).
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DoorDescriptor>> DOOR_SETTINGS = REGISTER.registerComponentType("door_settings",
+        builder -> builder.persistent(DoorDescriptor.CODEC).networkSynchronized(DoorDescriptor.STREAM_CODEC));
+
+    /**
+     * What a custom door is made of (1.12.2: frame, topMaterial and bottomMaterial).
+     */
+    public record CustomDoorMaterials(BlockState frame, BlockState top, BlockState bottom) {
+        public static final Codec<CustomDoorMaterials> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockState.CODEC.fieldOf("frame").forGetter(CustomDoorMaterials::frame),
+                BlockState.CODEC.fieldOf("top").forGetter(CustomDoorMaterials::top),
+                BlockState.CODEC.fieldOf("bottom").forGetter(CustomDoorMaterials::bottom))
+            .apply(instance, CustomDoorMaterials::new));
+        public static final StreamCodec<ByteBuf, CustomDoorMaterials> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), CustomDoorMaterials::frame,
+            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), CustomDoorMaterials::top,
+            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), CustomDoorMaterials::bottom,
+            CustomDoorMaterials::new);
+    }
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomDoorMaterials>> CUSTOM_DOOR = REGISTER.registerComponentType("custom_door",
+        builder -> builder.persistent(CustomDoorMaterials.CODEC).networkSynchronized(CustomDoorMaterials.STREAM_CODEC));
 
     private MDDataComponents() {}
 }

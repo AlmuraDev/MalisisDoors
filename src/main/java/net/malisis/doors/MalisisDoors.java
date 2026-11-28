@@ -8,6 +8,8 @@ import net.malisis.doors.registry.MDBlockEntities;
 import net.malisis.doors.registry.MDBlocks;
 import net.malisis.doors.registry.MDCreativeTabs;
 import net.malisis.doors.registry.MDDataComponents;
+import net.malisis.doors.network.MDNetwork;
+import net.malisis.doors.registry.MDMenus;
 import net.malisis.doors.registry.MDRecipes;
 import net.malisis.doors.registry.MDItems;
 import net.malisis.doors.sound.DoorSounds;
@@ -29,6 +31,8 @@ public final class MalisisDoors {
         DoorSounds.REGISTER.register(modBus);
         MDDataComponents.REGISTER.register(modBus);
         MDRecipes.REGISTER.register(modBus);
+        MDMenus.REGISTER.register(modBus);
+        modBus.addListener(MDNetwork::register);
     }
 
     public static Identifier id(String path) {

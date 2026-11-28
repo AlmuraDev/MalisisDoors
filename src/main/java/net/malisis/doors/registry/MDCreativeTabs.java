@@ -14,7 +14,9 @@ public final class MDCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = REGISTER.register(MalisisDoors.MOD_ID, () -> CreativeModeTab.builder()
         .icon(() -> new ItemStack(MDBlocks.WOOD_SLIDING_DOOR.get().asItem()))
         .title(Component.translatable("itemGroup." + MalisisDoors.MOD_ID))
-        .displayItems((parameters, output) -> MDItems.REGISTER.getEntries().forEach(holder -> output.accept(holder.get())))
+        // Custom doors are made in the door factory
+        .displayItems((parameters, output) -> MDItems.REGISTER.getEntries().stream().map(holder -> holder.get())
+            .filter(item -> item != MDBlocks.CUSTOM_DOOR.get().asItem()).forEach(output::accept))
         .build());
 
     private MDCreativeTabs() {}

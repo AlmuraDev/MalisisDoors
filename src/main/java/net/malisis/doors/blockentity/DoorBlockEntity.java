@@ -10,6 +10,7 @@ import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
 import net.malisis.doors.registry.MDBlockEntities;
 import net.malisis.doors.registry.MDDataComponents;
+import net.malisis.doors.registry.MDDataComponents.CustomDoorMaterials;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.malisis.doors.sound.IDoorSound;
@@ -59,6 +60,9 @@ public class DoorBlockEntity extends BlockEntity {
     /** The wood a wooden 3x3 door is shown in, null for its own (1.12.2: wood). */
     @Nullable
     private String wood;
+    /** What a custom door is made of, null for other doors (1.12.2: CustomDoorTileEntity). */
+    @Nullable
+    private CustomDoorMaterials materials;
     private boolean powered;
     /** The game time when the current movement started, as if it had started from fully closed or open. */
     private long movementStart = Long.MIN_VALUE;
@@ -95,11 +99,25 @@ public class DoorBlockEntity extends BlockEntity {
     /**
      * Big doors keep their frame and wood on their item: placing the item gives them to the door, breaking it gives them back.
      */
+    @Nullable
+    public CustomDoorMaterials getMaterials() {
+        return materials;
+    }
+
+    /**
+     * Doors keep their settings (if the door factory changed them), a big door its frame and wood, and a custom door its materials, on
+     * their item: placing the item gives them to the door, breaking it gives them back.
+     */
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
         frame = components.get(MDDataComponents.FRAME.get());
         wood = components.get(MDDataComponents.DOOR_WOOD.get());
+        materials = components.get(MDDataComponents.CUSTOM_DOOR.get());
+        DoorDescriptor settings = components.get(MDDataComponents.DOOR_SETTINGS.get());
+        if (settings != null) {
+            descriptor = settings.copy();
+        }
     }
 
     @Override
@@ -110,6 +128,13 @@ public class DoorBlockEntity extends BlockEntity {
         }
         if (wood != null) {
             components.set(MDDataComponents.DOOR_WOOD.get(), wood);
+        }
+        if (materials != null) {
+            components.set(MDDataComponents.CUSTOM_DOOR.get(), materials);
+        }
+        // Unchanged doors drop without settings, so they still stack with new ones
+        if (getBlockState().getBlock() instanceof IDoorBlock block && !descriptor.equals(block.getDefaultDescriptor())) {
+            components.set(MDDataComponents.DOOR_SETTINGS.get(), descriptor.copy());
         }
     }
 
@@ -192,8 +217,9 @@ public class DoorBlockEntity extends BlockEntity {
         if (state.isOpenOrOpening()) {
             return false;
         }
-        setDoorState(DoorState.OPENING);
+        // Found before moving: a double door matches while both are in the same state
         DoorBlockEntity other = getDoubleDoor();
+        setDoorState(DoorState.OPENING);
         if (other != null) {
             other.setDoorState(DoorState.OPENING);
         }
@@ -204,8 +230,8 @@ public class DoorBlockEntity extends BlockEntity {
         if (!state.isOpenOrOpening()) {
             return false;
         }
-        setDoorState(DoorState.CLOSING);
         DoorBlockEntity other = getDoubleDoor();
+        setDoorState(DoorState.CLOSING);
         if (other != null) {
             other.setDoorState(DoorState.CLOSING);
         }
@@ -419,6 +445,7 @@ public class DoorBlockEntity extends BlockEntity {
         backward = input.getBooleanOr("backward", false);
         frame = input.read("frame", BlockState.CODEC).orElse(null);
         wood = input.getString("wood").orElse(null);
+        materials = input.read("materials", CustomDoorMaterials.CODEC).orElse(null);
         // Chunks load block entities before they have a level (see setLevel): a movement is then played from its start
         if (level != null && level.isClientSide() && newState.isMoving() && newState != oldState) {
             movementStart = startOfMovement(oldState, level.getGameTime());
@@ -440,6 +467,9 @@ public class DoorBlockEntity extends BlockEntity {
         }
         if (wood != null) {
             output.putString("wood", wood);
+        }
+        if (materials != null) {
+            output.store("materials", CustomDoorMaterials.CODEC, materials);
         }
     }
 

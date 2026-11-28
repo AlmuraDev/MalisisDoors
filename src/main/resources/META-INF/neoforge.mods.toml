@@ -24,3 +24,11 @@ type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
+
+# The door factory and digicode screens are drawn with Strata
+[[dependencies.${mod_id}]]
+modId = "strata"
+type = "required"
+versionRange = "[0.1.0-SNAPSHOT,)"
+ordering = "AFTER"
+side = "CLIENT"

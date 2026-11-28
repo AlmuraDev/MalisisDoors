@@ -13,6 +13,8 @@ import javax.annotation.Nullable;
 
 import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.CamoFenceGateBlock;
+import net.malisis.doors.block.CustomDoorBlock;
+import net.malisis.doors.factory.DoorFactoryBlock;
 import net.malisis.doors.block.DoorPartBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.ForcefieldBlock;
@@ -134,6 +136,18 @@ public final class MDBlocks {
             .noOcclusion().noLootTable().emissiveRendering(state -> true).pushReaction(PushReaction.IMMOVEABLE)
             .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
             .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false));
+
+    // 1.12.2: customDoor, made in the door factory (its item comes from there)
+    public static final DeferredBlock<CustomDoorBlock> CUSTOM_DOOR = animated("custom_door", 2.0F, Material.WOOD,
+        properties -> new CustomDoorBlock(setType("custom_door", Material.WOOD), new DoorDescriptor(), properties), true);
+
+    public static final DeferredBlock<DoorFactoryBlock> DOOR_FACTORY = REGISTER.registerBlock("door_factory", DoorFactoryBlock::new,
+        () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+
+    static {
+        MDItems.REGISTER.registerItem("door_factory", properties -> new BlockItem(DOOR_FACTORY.get(), properties),
+            () -> new Item.Properties().useBlockDescriptionPrefix());
+    }
 
     private MDBlocks() {}
 

@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.blockentity.DoorBlockEntity;
+import net.malisis.doors.factory.DoorFactoryBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -19,6 +20,10 @@ public final class MDBlockEntities {
      */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoorBlockEntity>> DOOR = REGISTER.register("door",
         () -> new BlockEntityType<>(DoorBlockEntity::new, doorBlocks()));
+
+    /** The door factory's slots and settings (1.12.2: DoorFactoryTileEntity). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoorFactoryBlockEntity>> DOOR_FACTORY = REGISTER.register("door_factory",
+        () -> new BlockEntityType<>(DoorFactoryBlockEntity::new, Set.of(MDBlocks.DOOR_FACTORY.get())));
 
     private MDBlockEntities() {}
 

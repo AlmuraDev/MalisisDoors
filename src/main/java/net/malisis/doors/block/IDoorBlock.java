@@ -30,7 +30,9 @@ public interface IDoorBlock {
         /** The rusty hatch's OBJ model: its parts with their own textures, and rungs down its shaft. */
         RUSTY_HATCH,
         /** A garage door panel, the top one of its column with the door's top texture on its faces. */
-        GARAGE
+        GARAGE,
+        /** A custom door: a frame and two panels, with the textures of the blocks it was made of. */
+        CUSTOM
     }
 
     /**

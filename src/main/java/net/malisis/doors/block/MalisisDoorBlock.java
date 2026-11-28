@@ -6,7 +6,10 @@ import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
+import net.malisis.doors.network.MDNetwork;
 import net.malisis.doors.registry.MDBlockEntities;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -180,8 +183,11 @@ public class MalisisDoorBlock extends DoorBlock implements EntityBlock, IDoorBlo
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        // Digicode doors open with their code: the digicode screen comes with the door factory
+        // Digicode doors open with their code: the player gets the digicode
         if (door.getDescriptor().hasCode() && !door.isOpened()) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                PacketDistributor.sendToPlayer(serverPlayer, new MDNetwork.OpenDigicode(door.getBlockPos()));
+            }
             return InteractionResult.SUCCESS;
         }
         if (door.canUseByHand()) {

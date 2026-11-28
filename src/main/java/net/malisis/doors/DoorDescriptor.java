@@ -1,6 +1,15 @@
 package net.malisis.doors;
 
+import java.util.Objects;
+
 import javax.annotation.Nullable;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 import net.malisis.doors.movement.DoorMovements;
 import net.malisis.doors.movement.IDoorMovement;
@@ -29,6 +38,21 @@ public class DoorDescriptor {
         }
     }
 
+    /**
+     * A door item's settings, as the door factory set them (1.12.2: the descriptor in the item NBT).
+     */
+    public static final Codec<DoorDescriptor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.STRING.fieldOf("movement").forGetter(DoorDescriptor::getMovementId),
+            Codec.STRING.fieldOf("sound").forGetter(DoorDescriptor::getSoundId),
+            Codec.INT.fieldOf("opening_time").forGetter(DoorDescriptor::getOpeningTime),
+            Codec.INT.optionalFieldOf("auto_close_time", 0).forGetter(DoorDescriptor::getAutoCloseTime),
+            Codec.INT.optionalFieldOf("redstone_behavior", 0).forGetter(descriptor -> descriptor.getRedstoneBehavior().ordinal()),
+            Codec.BOOL.optionalFieldOf("double_door", true).forGetter(DoorDescriptor::isDoubleDoor),
+            Codec.BOOL.optionalFieldOf("proximity_detection", false).forGetter(DoorDescriptor::hasProximityDetection),
+            Codec.STRING.optionalFieldOf("code", "").forGetter(descriptor -> descriptor.code == null ? "" : descriptor.code))
+        .apply(instance, DoorDescriptor::of));
+    public static final StreamCodec<ByteBuf, DoorDescriptor> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+
     private String movementId = DoorMovements.ROTATING_DOOR;
     private String soundId = DoorSounds.VANILLA_DOOR;
     private int openingTime = 6;
@@ -38,6 +62,30 @@ public class DoorDescriptor {
     private boolean proximityDetection = false;
     @Nullable
     private String code;
+
+    private static DoorDescriptor of(String movement, String sound, int openingTime, int autoCloseTime, int redstone, boolean doubleDoor,
+                                     boolean proximity, String code) {
+        return new DoorDescriptor().setMovement(movement).setSound(sound).setOpeningTime(openingTime).setAutoCloseTime(autoCloseTime)
+            .setRedstoneBehavior(RedstoneBehavior.byOrdinal(redstone)).setDoubleDoor(doubleDoor).setProximityDetection(proximity).setCode(code);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof DoorDescriptor descriptor
+            && movementId.equals(descriptor.movementId)
+            && soundId.equals(descriptor.soundId)
+            && openingTime == descriptor.openingTime
+            && autoCloseTime == descriptor.autoCloseTime
+            && redstoneBehavior == descriptor.redstoneBehavior
+            && doubleDoor == descriptor.doubleDoor
+            && proximityDetection == descriptor.proximityDetection
+            && Objects.equals(code, descriptor.code);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(movementId, soundId, openingTime, autoCloseTime, redstoneBehavior, doubleDoor, proximityDetection, code);
+    }
 
     public DoorDescriptor copy() {
         DoorDescriptor copy = new DoorDescriptor();

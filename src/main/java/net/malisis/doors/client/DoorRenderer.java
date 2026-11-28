@@ -18,6 +18,7 @@ import net.malisis.doors.animation.PartAnimation;
 import net.malisis.doors.animation.Transform;
 import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.GarageDoorBlock;
+import net.malisis.doors.registry.MDDataComponents.CustomDoorMaterials;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.RustyHatchBlock;
 import net.malisis.doors.movement.RustyHatchMovement;
@@ -90,6 +91,9 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         public TextureAtlasSprite frame;
         /** Each part's place, by part name. */
         public final Map<String, Matrix4f> parts = new HashMap<>();
+        /** A custom door's frame, top and bottom textures and colors. */
+        public final TextureAtlasSprite[] custom = new TextureAtlasSprite[3];
+        public final int[] customColors = new int[3];
         /** Whether a garage door panel is the top of its column. */
         public boolean garageTop;
         /** Where a rusty hatch's rungs are drawn. */
@@ -143,6 +147,18 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         if (blockState.hasProperty(FenceGateBlock.IN_WALL) && blockState.getValue(FenceGateBlock.IN_WALL)) {
             base.translate(0, -IN_WALL_DROP, 0);
         }
+        if (state.model == DoorModel.CUSTOM && level instanceof BlockAndTintGetter tintGetter) {
+            // 1.12.2's defaults: a planks frame and glass panels
+            CustomDoorMaterials materials = door.getMaterials();
+            BlockState[] looks = materials != null ? new BlockState[] { materials.frame(), materials.top(), materials.bottom() }
+                : new BlockState[] { Blocks.OAK_PLANKS.defaultBlockState(), Blocks.GLASS.defaultBlockState(), Blocks.GLASS.defaultBlockState() };
+            Minecraft minecraft = Minecraft.getInstance();
+            for (int i = 0; i < 3; i++) {
+                state.custom[i] = minecraft.getModelManager().getBlockStateModelSet().getParticleMaterial(looks[i], tintGetter, door.getBlockPos()).sprite();
+                BlockTintSource tint = minecraft.getBlockColors().getTintSource(looks[i], 0);
+                state.customColors[i] = tint != null ? 0xFF000000 | tint.colorInWorld(looks[i], tintGetter, door.getBlockPos()) : 0xFFFFFFFF;
+            }
+        }
         state.garageTop = level != null && blockState.getBlock() instanceof GarageDoorBlock
             && GarageDoorBlock.getTop(level, door.getBlockPos(), door.getFacing()).equals(door.getBlockPos());
         state.rungs.clear();
@@ -176,7 +192,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
 
     private List<String> partNames(State state) {
         return switch (state.model) {
-            case PANELS -> List.of(DoorParts.BOTTOM, DoorParts.TOP);
+            case PANELS, CUSTOM -> List.of(DoorParts.BOTTOM, DoorParts.TOP);
             case OBJ -> state.objModel != null ? new ArrayList<>(getModel(state.objModel).parts().keySet()) : List.of();
             case TRAPDOOR -> List.of(DoorParts.BOTTOM);
             case FENCE_GATE -> List.of(FenceGateMovement.LEFT, FenceGateMovement.RIGHT);
@@ -245,6 +261,18 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
             case PANELS -> submitPanels(state, poseStack, collector);
             case OBJ -> submitObj(state, poseStack, collector);
             case RUSTY_HATCH -> submitRustyHatch(state, poseStack, collector);
+            case CUSTOM -> {
+                for (String half : List.of(DoorParts.BOTTOM, DoorParts.TOP)) {
+                    boolean top = half.equals(DoorParts.TOP);
+                    int light = top ? state.topLight : state.lightCoords;
+                    submitPart(state, half, poseStack, collector, state.custom[0], state.customColors[0], light,
+                        (pose, buffer, s, color, l) -> customFrame(pose, buffer, s, color, l, top));
+                    submitPart(state, half, poseStack, collector, state.custom[top ? 1 : 2], state.customColors[top ? 1 : 2], light,
+                        (pose, buffer, s, color, l) -> box(pose, buffer, s, color, l, top
+                            ? new AABB(CUSTOM_FRAME, 1, DOOR_WIDTH * 0.2F, 1 - CUSTOM_FRAME, 2 - CUSTOM_FRAME, DOOR_WIDTH * 0.8F)
+                            : new AABB(CUSTOM_FRAME, CUSTOM_FRAME, DOOR_WIDTH * 0.2F, 1 - CUSTOM_FRAME, 1, DOOR_WIDTH * 0.8F)));
+                }
+            }
             case GARAGE -> {
                 TextureAtlasSprite base = sprite(state.textureName);
                 TextureAtlasSprite front = state.garageTop ? sprite(state.textureName + "_top") : base;
@@ -271,13 +299,27 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         }
     }
 
+    /** The width of a custom door's frame (1.12.2: CustomDoorRenderer). */
+    private static final float CUSTOM_FRAME = 1 / 8F;
+
+    /**
+     * One half of a custom door's frame: the two sides, and the bottom or top bar.
+     */
+    private static void customFrame(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, boolean top) {
+        float y0 = top ? 1 : 0, y1 = y0 + 1, z0 = DOOR_WIDTH * 0.0025F, z1 = DOOR_WIDTH * 0.9975F;
+        box(pose, buffer, sprite, color, light, new AABB(0, y0, z0, CUSTOM_FRAME, y1, z1));
+        box(pose, buffer, sprite, color, light, new AABB(1 - CUSTOM_FRAME, y0, z0, 1, y1, z1));
+        box(pose, buffer, sprite, color, light, top ? new AABB(CUSTOM_FRAME, y1 - CUSTOM_FRAME, z0, 1 - CUSTOM_FRAME, y1, z1)
+            : new AABB(CUSTOM_FRAME, y0, z0, 1 - CUSTOM_FRAME, y0 + CUSTOM_FRAME, z1));
+    }
+
     private static final String GARAGE_PANEL = "panel";
 
     /**
      * A garage door panel in the middle of its block: the front and back with the panel's face texture, the rest with its own.
      */
     private static void garagePanel(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite base, TextureAtlasSprite front, int light) {
-        float x0 = 0, x1 = 1, y0 = 0, y1 = 1, z0 = 0.5F - DOOR_WIDTH / 2, z1 = 0.5F + DOOR_WIDTH / 2;
+        float x0 = inMin(0), x1 = inMax(1), y0 = inMin(0), y1 = inMax(1), z0 = 0.5F - DOOR_WIDTH / 2, z1 = 0.5F + DOOR_WIDTH / 2;
         int color = 0xFFFFFFFF;
         quad(pose, buffer, color, light, 0, 0, -1, area(front, 0, 0, 1, 1), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
         quad(pose, buffer, color, light, 0, 0, 1, area(front, 0, 0, 1, 1), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
@@ -294,9 +336,11 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
      * One leaf of a 3x3 door, at the south edge of its row of blocks; one texture spans the whole door (1.12.2: Door3x3Renderer).
      */
     private static void leaf3x3(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int light, float x0, float x1) {
-        float y0 = 0, y1 = 3, z0 = 1 - DOOR_WIDTH * 0.9975F, z1 = 1 - DOOR_WIDTH * 0.0025F;
+        float y0 = inMin(0), y1 = inMax(3), z0 = 1 - DOOR_WIDTH * 0.9975F, z1 = 1 - DOOR_WIDTH * 0.0025F;
         // The door's texture coordinates: across the 3 blocks, from the top
         float u0 = (x0 + 1) / 3, u1 = (x1 + 1) / 3;
+        x0 = inMin(x0);
+        x1 = inMax(x1);
         int color = 0xFFFFFFFF;
         quad(pose, buffer, color, light, 0, 0, -1, area(sprite, 1 - u1, 0, 1 - u0, 1), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
         quad(pose, buffer, color, light, 0, 0, 1, area(sprite, u0, 0, u1, 1), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
@@ -312,6 +356,9 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         void draw(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light);
     }
 
+    /**
+     * Draws one moving part from both sides: through a door's glass, the far side of its frame shows.
+     */
     private static void submitPart(State state, String part, PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, int color,
                                    int light, Geometry geometry) {
         Matrix4f matrix = state.parts.get(part);
@@ -320,7 +367,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         }
         poseStack.pushPose();
         poseStack.mulPose(matrix);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(sprite.atlasLocation()),
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(sprite.atlasLocation()),
             (pose, buffer) -> geometry.draw(pose, buffer, sprite, color, light));
         poseStack.popPose();
     }
@@ -344,8 +391,8 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
      */
     private static void panel(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite face, TextureAtlasSprite side, boolean top,
                               boolean hingeLeft, int light) {
-        float x0 = 0, x1 = 1;
-        float y0 = top ? 1 : 0, y1 = y0 + 1;
+        float x0 = inMin(0), x1 = inMax(1);
+        float y0 = inMin(top ? 1 : 0), y1 = inMax(top ? 2 : 1);
         // Slightly thinner than the door width, so it doesn't flicker against the blocks around it
         float z0 = DOOR_WIDTH * 0.0025F, z1 = DOOR_WIDTH * 0.9975F;
         // The side texture's strips: 0 top and bottom edges, 1 and 2 the upper half's sides, 3 and 4 the lower half's
@@ -414,7 +461,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         for (Matrix4f rung : state.rungs) {
             poseStack.pushPose();
             poseStack.mulPose(rung);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(handle.atlasLocation()),
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(handle.atlasLocation()),
                 (pose, buffer) -> objQuads(pose, buffer, handle, state.lightCoords, ladder));
             poseStack.popPose();
         }
@@ -490,12 +537,38 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
     private static void box(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, AABB box) {
         float x0 = (float) box.minX, y0 = (float) box.minY, z0 = (float) box.minZ;
         float x1 = (float) box.maxX, y1 = (float) box.maxY, z1 = (float) box.maxZ;
-        quad(pose, buffer, color, light, 0, 0, -1, area(sprite, 1 - x1, 1 - y1, 1 - x0, 1 - y0), x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
-        quad(pose, buffer, color, light, 0, 0, 1, area(sprite, x0, 1 - y1, x1, 1 - y0), x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
-        quad(pose, buffer, color, light, -1, 0, 0, area(sprite, z0, 1 - y1, z1, 1 - y0), x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
-        quad(pose, buffer, color, light, 1, 0, 0, area(sprite, 1 - z1, 1 - y1, 1 - z0, 1 - y0), x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
-        quad(pose, buffer, color, light, 0, 1, 0, area(sprite, x0, z0, x1, z1), x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
-        quad(pose, buffer, color, light, 0, -1, 0, area(sprite, x0, 1 - z1, x1, 1 - z0), x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+        float[] north = area(sprite, 1 - x1, 1 - y1, 1 - x0, 1 - y0), south = area(sprite, x0, 1 - y1, x1, 1 - y0);
+        float[] west = area(sprite, z0, 1 - y1, z1, 1 - y0), east = area(sprite, 1 - z1, 1 - y1, 1 - z0, 1 - y0);
+        float[] up = area(sprite, x0, z0, x1, z1), down = area(sprite, x0, 1 - z1, x1, 1 - z0);
+        // The texture stays mapped by position; only the faces move in off the block edges
+        x0 = inMin(x0);
+        y0 = inMin(y0);
+        z0 = inMin(z0);
+        x1 = inMax(x1);
+        y1 = inMax(y1);
+        z1 = inMax(z1);
+        quad(pose, buffer, color, light, 0, 0, -1, north, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0);
+        quad(pose, buffer, color, light, 0, 0, 1, south, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1);
+        quad(pose, buffer, color, light, -1, 0, 0, west, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1);
+        quad(pose, buffer, color, light, 1, 0, 0, east, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, 1, 0, up, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
+        quad(pose, buffer, color, light, 0, -1, 0, down, x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1);
+    }
+
+    /**
+     * How far a face on a block edge moves into its box. Parts are drawn from both sides, so through glass a face lying on a block edge
+     * shows its back against the neighbor's face in the same place (the ground under the door, the door beside it), and the two flicker.
+     */
+    private static final float EDGE_INSET = 1 / 512F;
+
+    /** A box's low bound, moved in off a block edge. */
+    private static float inMin(float value) {
+        return value == Math.round(value) ? value + EDGE_INSET : value;
+    }
+
+    /** A box's high bound, moved in off a block edge. */
+    private static float inMax(float value) {
+        return value == Math.round(value) ? value - EDGE_INSET : value;
     }
 
     /**
