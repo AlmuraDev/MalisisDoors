@@ -409,7 +409,7 @@ public class DoorBlockEntity extends BlockEntity {
     /**
      * Blocks a door between them is centered for (1.12.2: iron bars, walls, fences and glass panes).
      */
-    private static boolean isCenterBlock(BlockState blockState) {
+    public static boolean isCenterBlock(BlockState blockState) {
         return blockState.getBlock() instanceof IronBarsBlock || blockState.getBlock() instanceof WallBlock || blockState.getBlock() instanceof FenceBlock;
     }
 

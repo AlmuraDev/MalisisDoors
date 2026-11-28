@@ -91,6 +91,15 @@ public abstract class DoorBlockMixin extends Block implements EntityBlock, IDoor
         return (BlockEntityTicker<T>) (BlockEntityTicker<DoorBlockEntity>) DoorBlockEntity::serverTick;
     }
 
+    /**
+     * A copper door keeps its block entity, and its factory settings, as it oxidizes or is waxed or scraped (the block changes).
+     */
+    @Override
+    protected boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+        return VanillaDoors.isAnimated(this) && oldState.getBlock() instanceof DoorBlock && VanillaDoors.isAnimated(oldState.getBlock())
+            || super.shouldChangedStateKeepBlockEntity(oldState);
+    }
+
     @Override
     protected RenderShape getRenderShape(BlockState blockState) {
         return VanillaDoors.isAnimated(this) ? RenderShape.INVISIBLE : super.getRenderShape(blockState);

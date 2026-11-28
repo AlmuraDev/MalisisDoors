@@ -106,6 +106,15 @@ public abstract class TrapDoorBlockMixin extends Block implements EntityBlock, I
         return (BlockEntityTicker<T>) (BlockEntityTicker<DoorBlockEntity>) DoorBlockEntity::serverTick;
     }
 
+    /**
+     * A copper trapdoor keeps its block entity, and its factory settings, as it oxidizes or is waxed or scraped (the block changes).
+     */
+    @Override
+    protected boolean shouldChangedStateKeepBlockEntity(BlockState oldState) {
+        return VanillaDoors.isAnimated(this) && oldState.getBlock() instanceof TrapDoorBlock && VanillaDoors.isAnimated(oldState.getBlock())
+            || super.shouldChangedStateKeepBlockEntity(oldState);
+    }
+
     @Override
     protected RenderShape getRenderShape(BlockState blockState) {
         return VanillaDoors.isAnimated(this) ? RenderShape.INVISIBLE : super.getRenderShape(blockState);

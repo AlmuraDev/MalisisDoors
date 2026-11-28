@@ -553,7 +553,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         }
     }
 
-    private static void objQuads(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, List<ObjModel.Quad> quads) {
+    static void objQuads(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, List<ObjModel.Quad> quads) {
         for (ObjModel.Quad quad : quads) {
             objQuad(pose, buffer, sprite, color, light, quad.corners());
         }

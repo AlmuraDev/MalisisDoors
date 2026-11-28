@@ -13,6 +13,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
@@ -27,6 +28,11 @@ public final class MalisisDoorsClient {
         modBus.addListener(MalisisDoorsClient::registerSpriteSources);
         modBus.addListener(MalisisDoorsClient::registerScreens);
         modBus.addListener(MalisisDoorsClient::registerPayloadHandlers);
+        modBus.addListener(MalisisDoorsClient::registerItemRenderers);
+    }
+
+    private static void registerItemRenderers(RegisterSpecialModelRendererEvent event) {
+        event.register(MalisisDoors.id("obj_door"), ObjItemRenderer.Unbaked.MAP_CODEC);
     }
 
     private static void registerSpriteSources(RegisterSpriteSourcesEvent event) {

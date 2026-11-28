@@ -1,6 +1,13 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "malisisdoors:item/hitech_door"
+    "type": "minecraft:special",
+    "base": "malisisdoors:item/hitech_door",
+    "model": { "type": "malisisdoors:obj_door", "model": "hitech_door", "texture": "hitech_door" },
+    "transformation": {
+      "translation": [ 0.3333, 0.1667, 0.3333 ],
+      "left_rotation": [ 0, 0, 0, 1 ],
+      "scale": [ 0.3333, 0.3333, 0.3333 ],
+      "right_rotation": [ 0, 0, 0, 1 ]
+    }
   }
 }

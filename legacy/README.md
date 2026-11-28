@@ -88,15 +88,17 @@ Batch 9 (languages, config, settings on vanilla drops, custom door light):
 - Vanilla doors, trapdoors and gates the factory changed drop with their settings (`vanilla/VanillaDoorDrops`)
 - A custom door glows like the brightest block it is made of (NeoForge auxiliary light, both halves)
 
+Batch 10 (fences, copper doors, item icons):
+
+- Fences, panes, walls and bars connect to the mod's doors (a support face on the sides next to them, 1.12.2 isSideSolid);
+  vanilla doors don't, as their support faces are cached per state
+- Copper doors and trapdoors keep their block entity and factory settings as they oxidize or are waxed or scraped
+- The hi-tech door, reinforced door and rusty handle items are drawn as their 3D models (special renderer `malisisdoors:obj_door`)
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
 ## To do
 
-- A 3D item icon for the hi-tech door (it uses its model's texture sheet for now; 1.12.2 drew the model)
-- A 3D item icon for the rusty handle (it shows the rusty iron texture for now; 1.12.2 had no icon for it)
-- A proper item icon for the reinforced door (it uses its model's texture sheet for now)
-- A custom door's own item icon
-- Copper doors keep factory settings as they oxidize (the block changes, so the block entity is made again)
-- Doors connecting to fences and panes (1.12.2 isSideSolid)
+- A custom door's own item icon, showing its materials
 - Almura-4.0 world converter mapping (`MalisisDoorsConversion`)

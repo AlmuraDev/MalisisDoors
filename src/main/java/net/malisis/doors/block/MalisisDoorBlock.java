@@ -142,6 +142,11 @@ public class MalisisDoorBlock extends DoorBlock implements EntityBlock, IDoorBlo
     }
 
     @Override
+    protected VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter level, BlockPos pos) {
+        return DoorLogic.getSupportShape(level, pos);
+    }
+
+    @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = DoorLogic.getCollisionShape(blockState, level, pos);
         return shape != null ? shape : super.getCollisionShape(blockState, level, pos, context);

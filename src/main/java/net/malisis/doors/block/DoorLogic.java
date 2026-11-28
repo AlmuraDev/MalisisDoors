@@ -148,6 +148,25 @@ public final class DoorLogic {
         return true;
     }
 
+    /** The support face given to a side next to a fence, pane, wall or bars. */
+    private static final double SUPPORT = 1 / 16D;
+
+    /**
+     * Fences, panes, walls and bars connect to the door: its sides next to one hold them up (1.12.2: isSideSolid for those blocks).
+     * The rest of the door gives no support.
+     */
+    public static VoxelShape getSupportShape(BlockGetter level, BlockPos pos) {
+        VoxelShape shape = Shapes.empty();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (DoorBlockEntity.isCenterBlock(level.getBlockState(pos.relative(side)))) {
+                double x0 = side == Direction.EAST ? 1 - SUPPORT : 0, x1 = side == Direction.WEST ? SUPPORT : 1;
+                double z0 = side == Direction.SOUTH ? 1 - SUPPORT : 0, z1 = side == Direction.NORTH ? SUPPORT : 1;
+                shape = Shapes.or(shape, Shapes.box(x0, 0, z0, x1, 1, z1));
+            }
+        }
+        return shape;
+    }
+
     public static boolean hasSignal(Level level, BlockPos pos) {
         return level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
     }
