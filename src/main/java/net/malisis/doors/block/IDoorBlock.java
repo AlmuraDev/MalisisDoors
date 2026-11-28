@@ -32,7 +32,9 @@ public interface IDoorBlock {
         /** A garage door panel, the top one of its column with the door's top texture on its faces. */
         GARAGE,
         /** A custom door: a frame and two panels, with the textures of the blocks it was made of. */
-        CUSTOM
+        CUSTOM,
+        /** A vanilla door or trapdoor: its own closed block model, moved by the movement. */
+        VANILLA
     }
 
     /**

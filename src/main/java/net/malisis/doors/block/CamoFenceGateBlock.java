@@ -70,19 +70,7 @@ public class CamoFenceGateBlock extends FenceGateBlock implements EntityBlock, I
     @Nullable
     @Override
     public DoorBlockEntity findDoubleDoor(DoorBlockEntity door) {
-        Direction side = door.getFacing().getClockWise();
-        for (Direction direction : new Direction[] { side, side.getOpposite() }) {
-            DoorBlockEntity other = getDoor(door.getLevel(), door.getBlockPos().relative(direction));
-            if (other != null && other.getBlockState().getBlock() == this && other.getFacing().getAxis() == door.getFacing().getAxis()) {
-                return other;
-            }
-        }
-        return null;
-    }
-
-    @Nullable
-    private static DoorBlockEntity getDoor(BlockGetter level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof DoorBlockEntity door ? door : null;
+        return GateLogic.findDoubleDoor(this, door);
     }
 
     @Override
@@ -108,51 +96,18 @@ public class CamoFenceGateBlock extends FenceGateBlock implements EntityBlock, I
      */
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door != null && (door.isMoving() || door.isOpened())) {
-            return Shapes.empty();
-        }
-        return super.getCollisionShape(blockState, level, pos, context);
+        VoxelShape shape = GateLogic.getCollisionShape(level, pos);
+        return shape != null ? shape : super.getCollisionShape(blockState, level, pos, context);
     }
 
-    /**
-     * Opening from behind turns the gate (and its double) to open away from the player, like vanilla.
-     */
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null) {
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide() || !door.canUseByHand()) {
-            return InteractionResult.SUCCESS;
-        }
-        if (!door.getState().isOpenOrOpening()) {
-            Direction looking = player.getDirection();
-            if (blockState.getValue(FACING) == looking.getOpposite()) {
-                DoorBlockEntity other = door.getDoubleDoor();
-                level.setBlock(pos, blockState.setValue(FACING, looking), Block.UPDATE_CLIENTS);
-                if (other != null) {
-                    level.setBlock(other.getBlockPos(), other.getBlockState().setValue(FACING, looking), Block.UPDATE_CLIENTS);
-                }
-            }
-        }
-        door.openOrClose();
-        return InteractionResult.SUCCESS;
+        InteractionResult result = GateLogic.use(blockState, level, pos, player);
+        return result != null ? result : InteractionResult.PASS;
     }
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
-        if (level.isClientSide()) {
-            return;
-        }
-        DoorBlockEntity door = getDoor(level, pos);
-        boolean signal = level.hasNeighborSignal(pos);
-        if (door != null && signal != blockState.getValue(POWERED)) {
-            level.setBlock(pos, blockState.setValue(POWERED, signal), Block.UPDATE_CLIENTS);
-            if (door.reactsToRedstone()) {
-                door.updatePowered();
-            }
-        }
+        GateLogic.neighborChanged(blockState, level, pos);
     }
 }

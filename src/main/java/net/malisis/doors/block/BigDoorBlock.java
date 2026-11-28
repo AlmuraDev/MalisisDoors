@@ -58,21 +58,31 @@ public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBl
         /** Carriage and medieval doors: 4 wide, 5 high, starting at this block. */
         CARRIAGE(0, 3, 5,
             List.of(new AABB(0, 0, 1 - DOOR_WIDTH, 4, 5, 1)),
-            List.of(new AABB(0, 0, -0.5, 0.5, 4, 1), new AABB(3.5, 0, -0.5, 4, 4, 1), new AABB(0, 4, 1 - DOOR_WIDTH, 4, 5, 1))),
+            List.of(new AABB(0, 0, -0.5, 0.5, 4, 1), new AABB(3.5, 0, -0.5, 4, 4, 1), new AABB(0, 4, 1 - DOOR_WIDTH, 4, 5, 1)), false),
         /** 3x3 doors: 3 wide and high, around this block. */
         DOOR_3X3(-1, 1, 3,
             List.of(new AABB(-1, 0, 1 - DOOR_WIDTH, 2, 3, 1)),
-            List.of(new AABB(-1, 0, -0.5, DOOR_WIDTH - 1, 3, 1), new AABB(2 - DOOR_WIDTH, 0, -0.5, 2, 3, 1)));
+            List.of(new AABB(-1, 0, -0.5, DOOR_WIDTH - 1, 3, 1), new AABB(2 - DOOR_WIDTH, 0, -0.5, 2, 3, 1)), false),
+        /**
+         * The hi-tech door: 3 wide and 2 high around this block, in the middle of the blocks. Open, it keeps its outline, to be clicked
+         * shut, and can be walked through (1.12.2: ModelDoor).
+         */
+        HITECH(-1, 1, 2,
+            List.of(new AABB(-1, 0, 0.375, 2, 2, 0.625)),
+            List.of(new AABB(-1, 0, 0.375, 2, 2, 0.625)), true);
 
         final int minX, maxX, height;
         final List<AABB> closed, open;
+        /** Whether the door lets entities through while open or moving. */
+        final boolean walkThroughOpen;
 
-        Size(int minX, int maxX, int height, List<AABB> closed, List<AABB> open) {
+        Size(int minX, int maxX, int height, List<AABB> closed, List<AABB> open, boolean walkThroughOpen) {
             this.minX = minX;
             this.maxX = maxX;
             this.height = height;
             this.closed = closed;
             this.open = open;
+            this.walkThroughOpen = walkThroughOpen;
         }
     }
 
@@ -221,6 +231,18 @@ public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBl
         return getCellShape(level, origin, x, part.getY() - origin.getY());
     }
 
+    @Override
+    public VoxelShape getPartCollisionShape(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part) {
+        return isWalkedThrough(level, origin) ? Shapes.empty() : getPartShape(level, origin, originState, part);
+    }
+
+    /**
+     * Whether the door lets entities through now: a door that can be walked through open, while open or moving.
+     */
+    private boolean isWalkedThrough(BlockGetter level, BlockPos origin) {
+        return size.walkThroughOpen && level.getBlockEntity(origin) instanceof DoorBlockEntity door && (door.isMoving() || door.isOpened());
+    }
+
     /**
      * Gets the shape of one cell of the door: the door's shapes, open (or moving) or closed, cut to the cell.
      */
@@ -346,6 +368,11 @@ public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBl
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
         return getCellShape(level, pos, 0, 0);
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return isWalkedThrough(level, pos) ? Shapes.empty() : getCellShape(level, pos, 0, 0);
     }
 
     @Override

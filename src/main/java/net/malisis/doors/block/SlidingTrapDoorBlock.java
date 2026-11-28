@@ -67,11 +67,6 @@ public class SlidingTrapDoorBlock extends TrapDoorBlock implements EntityBlock, 
         return null;
     }
 
-    @Nullable
-    private static DoorBlockEntity getDoor(BlockGetter level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof DoorBlockEntity door ? door : null;
-    }
-
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState blockState) {
         return new DoorBlockEntity(pos, blockState);
@@ -92,42 +87,18 @@ public class SlidingTrapDoorBlock extends TrapDoorBlock implements EntityBlock, 
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null) {
-            return super.getShape(blockState, level, pos, context);
-        }
-        if (door.isMoving()) {
-            return Shapes.empty();
-        }
-        IDoorMovement movement = door.getMovement();
-        return DoorShapes.toShape(door.isOpened() ? movement.getOpenBox(door, false) : movement.getClosedBox(door, false),
-            blockState.getValue(FACING), false);
+        VoxelShape shape = TrapDoorLogic.getShape(blockState, level, pos);
+        return shape != null ? shape : super.getShape(blockState, level, pos, context);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null) {
-            return InteractionResult.PASS;
-        }
-        if (!level.isClientSide() && door.canUseByHand()) {
-            door.openOrClose();
-        }
-        return InteractionResult.SUCCESS;
+        InteractionResult result = TrapDoorLogic.use(blockState, level, pos);
+        return result != null ? result : InteractionResult.PASS;
     }
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
-        if (level.isClientSide()) {
-            return;
-        }
-        DoorBlockEntity door = getDoor(level, pos);
-        boolean signal = level.hasNeighborSignal(pos);
-        if (door != null && signal != blockState.getValue(POWERED)) {
-            level.setBlock(pos, blockState.setValue(POWERED, signal), Block.UPDATE_CLIENTS);
-            if (door.reactsToRedstone()) {
-                door.updatePowered();
-            }
-        }
+        TrapDoorLogic.neighborChanged(blockState, level, pos);
     }
 }

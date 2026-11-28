@@ -88,41 +88,21 @@ public class MalisisDoorBlock extends DoorBlock implements EntityBlock, IDoorBlo
 
     @Override
     public boolean hasSignal(Level level, BlockPos pos, BlockState blockState) {
-        return level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
+        return DoorLogic.hasSignal(level, pos);
     }
 
-    /**
-     * The other door of a double door: on the side away from the hinge, the same block, facing and movement, opposite hinge.
-     */
     @Nullable
     @Override
     public DoorBlockEntity findDoubleDoor(DoorBlockEntity door) {
-        Direction side = door.getFacing().getCounterClockWise();
-        if (door.isHingeLeft()) {
-            side = side.getOpposite();
-        }
-        DoorBlockEntity other = getDoor(door.getLevel(), door.getBlockPos().relative(side));
-        return other != null
-            && other.getBlockState().getBlock() == this
-            && other.getFacing() == door.getFacing()
-            && other.getMovement() == door.getMovement()
-            && other.getState().isOpenOrOpening() == door.getState().isOpenOrOpening()
-            && other.isHingeLeft() != door.isHingeLeft() ? other : null;
+        return DoorLogic.findDoubleDoor(this, door);
     }
 
     /**
-     * Gets the door block entity, from either half.
+     * Gets the door block entity, from either half (of this mod's doors or vanilla's).
      */
     @Nullable
     public static DoorBlockEntity getDoor(BlockGetter level, BlockPos pos) {
-        BlockState blockState = level.getBlockState(pos);
-        if (!(blockState.getBlock() instanceof MalisisDoorBlock)) {
-            return null;
-        }
-        if (blockState.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            pos = pos.below();
-        }
-        return level.getBlockEntity(pos) instanceof DoorBlockEntity door ? door : null;
+        return DoorLogic.getDoor(level, pos);
     }
 
     //#region Block entity
@@ -157,17 +137,14 @@ public class MalisisDoorBlock extends DoorBlock implements EntityBlock, IDoorBlo
      */
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null) {
-            return super.getShape(blockState, level, pos, context);
-        }
-        if (door.isMoving()) {
-            return Shapes.empty();
-        }
-        IDoorMovement movement = door.getMovement();
-        boolean top = blockState.getValue(HALF) == DoubleBlockHalf.UPPER;
-        return DoorShapes.toShape(door.isOpened() ? movement.getOpenBox(door, top) : movement.getClosedBox(door, top),
-            blockState.getValue(FACING), door.isCentered());
+        VoxelShape shape = DoorLogic.getShape(blockState, level, pos);
+        return shape != null ? shape : super.getShape(blockState, level, pos, context);
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape shape = DoorLogic.getCollisionShape(blockState, level, pos);
+        return shape != null ? shape : super.getCollisionShape(blockState, level, pos, context);
     }
 
     //#end Shapes
@@ -176,63 +153,18 @@ public class MalisisDoorBlock extends DoorBlock implements EntityBlock, IDoorBlo
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null) {
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-        // Digicode doors open with their code: the player gets the digicode
-        if (door.getDescriptor().hasCode() && !door.isOpened()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-                PacketDistributor.sendToPlayer(serverPlayer, new MDNetwork.OpenDigicode(door.getBlockPos()));
-            }
-            return InteractionResult.SUCCESS;
-        }
-        if (door.canUseByHand()) {
-            door.openOrClose();
-        }
-        return InteractionResult.SUCCESS;
+        InteractionResult result = DoorLogic.use(level, pos, player);
+        return result != null ? result : InteractionResult.PASS;
     }
 
-    /**
-     * Villagers, raiders and wind charges (1.12.2: toggleDoor).
-     */
     @Override
     public void setOpen(@Nullable Entity sourceEntity, Level level, BlockState blockState, BlockPos pos, boolean shouldOpen) {
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null || level.isClientSide() || door.getDescriptor().hasCode() || !door.canUseByHand()) {
-            return;
-        }
-        if (shouldOpen) {
-            door.open();
-        } else {
-            door.close();
-        }
+        DoorLogic.setOpen(level, pos, shouldOpen);
     }
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
-        if (level.isClientSide()) {
-            return;
-        }
-        DoorBlockEntity door = getDoor(level, pos);
-        if (door == null) {
-            return;
-        }
-        boolean signal = level.hasNeighborSignal(pos)
-            || level.hasNeighborSignal(pos.relative(blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN));
-        if (!defaultBlockState().is(block) && signal != blockState.getValue(POWERED)) {
-            // The other half copies the change (DoorBlock.updateShape)
-            level.setBlock(pos, blockState.setValue(POWERED, signal), Block.UPDATE_CLIENTS);
-            if (door.reactsToRedstone()) {
-                door.updatePowered();
-            }
-        }
-        if (centersBetweenFences()) {
-            door.updateCentered();
-        }
+        DoorLogic.neighborChanged(this, blockState, level, pos, block, centersBetweenFences());
     }
 
     //#end Opening and closing

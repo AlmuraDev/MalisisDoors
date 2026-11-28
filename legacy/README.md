@@ -57,20 +57,41 @@ Batch 6 (door factory, custom door, digicode):
 - Digicode screen on Strata; the server checks the code (1.12.2 trusted the client)
 - Strata is a required client dependency (compileOnly + localRuntime, like Almura 4.0)
 
+Batch 7 (movements, trapdoor sounds, hi-tech door):
+
+- Movements: `rotating_split_door`, `vault_door`, `sliding_4ways`, `rotating_4ways`, `rotate_around`, `rotate_slide`,
+  `rotate_place`, `vanishing_door` (fades, drawn translucent while it does), `spinning_door`, `spinning_around_door`,
+  `double_slide_left/right`, `double_rotate_left/right`; their open shapes come from their animations played to the end,
+  and those 1.12.2 let through (no COLLISION box) keep their outline but no collision
+- `trap_door` isn't ported: only the 1.12.2 wood trapdoors used it, and they become vanilla trapdoors
+- Sounds: `wooden_trapdoor`, `iron_trapdoor`
+- Hi-tech door (1.12.2 `hitechdoor`, now `hitech_door`): a 3x2 big door on door parts, opened by hand or redstone, walked
+  through while open or moving; the latch turns, then the leaves slide apart (movement `hitech_door`, from
+  hitechdoor.obj.anim); its glass is drawn translucent
+
+Batch 8 (animated vanilla doors, trapdoors and fence gates):
+
+- 1.12.2 replaced the vanilla blocks (`modifyVanillaDoors`); 26.3 keeps them, and mixins (`mixin/`, `malisisdoors.mixins.json`)
+  give Minecraft's own doors (bottom half), trapdoors and fence gates a door block entity, with their behavior from the same
+  code as the mod's blocks (`block/DoorLogic`, `TrapDoorLogic`, `GateLogic`); other mods' doors are left alone
+- Doors and trapdoors are drawn from their own closed block model (so resource packs apply), moved by the movement; gates by the
+  fence gate halves in their planks texture
+- Movement `trap_door` (vanilla trapdoors); vanilla speed, sounds and redstone rules (iron by redstone only, copper and wood
+  by hand too); the door factory modifies vanilla doors, trapdoors and gates
+- Doors placed before the mod, or by world generation, get their block entity when their chunk loads (`vanilla/VanillaDoorChunks`)
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
 ## To do
 
-- Movements: `vault_door`, `trap_door`, `rotating_split_door`, `sliding_4ways`, `rotating_4ways`, `rotate_around`,
-  `rotate_slide`, `rotate_place`, `vanishing_door`, `spinning_door`, `spinning_around_door`,
-  `double_slide_left/right`, `double_rotate_left/right`
-- Sounds: `wooden_trapdoor`, `iron_trapdoor`
-- Hi-tech door
+- A 3D item icon for the hi-tech door (it uses its model's texture sheet for now; 1.12.2 drew the model)
 - A 3D item icon for the rusty handle (it shows the rusty iron texture for now; 1.12.2 had no icon for it)
 - A proper item icon for the reinforced door (it uses its model's texture sheet for now)
 - A custom door's light from its materials (1.12.2: lava made it glow), and its own item icon
-- Animated vanilla doors, trapdoors and fence gates (`modifyVanillaDoors`, mixins)
+- A config to turn the vanilla animations off (1.12.2 `modifyVanillaDoors`)
+- Vanilla doors keep factory settings when broken (their loot tables don't copy `malisisdoors:door_settings`), and copper doors
+  keep them as they oxidize (the block changes, so the block entity is made again)
 - Doors connecting to fences and panes (1.12.2 isSideSolid)
 - The other languages
 - Almura-4.0 world converter mapping (`MalisisDoorsConversion`)

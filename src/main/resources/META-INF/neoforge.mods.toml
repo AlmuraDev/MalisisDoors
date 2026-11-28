@@ -11,6 +11,10 @@ authors = "${mod_authors}"
 bannerFile = "malisisdoors.png"
 description = '''Better doors!'''
 
+# Vanilla doors, trapdoors and fence gates get a door block entity, so they animate like the mod's
+[[mixins]]
+config = "malisisdoors.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

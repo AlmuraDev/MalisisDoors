@@ -81,6 +81,13 @@ public class DoorPartBlock extends Block {
     }
 
     @Override
+    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
+        BlockPos origin = getOrigin(pos, blockState);
+        IMultiDoorBlock door = getDoor(level, origin);
+        return door != null ? door.getPartCollisionShape(level, origin, level.getBlockState(origin), pos) : Shapes.block();
+    }
+
+    @Override
     public boolean isLadder(BlockState blockState, LevelReader level, BlockPos pos, LivingEntity entity) {
         BlockPos origin = getOrigin(pos, blockState);
         IMultiDoorBlock door = getDoor(level, origin);

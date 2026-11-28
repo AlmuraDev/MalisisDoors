@@ -34,6 +34,21 @@ public interface IDoorMovement {
     }
 
     /**
+     * Whether an open half stops entities. Some open doors keep their outline, to be clicked shut, but can be walked through
+     * (1.12.2: no COLLISION bounding box).
+     */
+    default boolean hasOpenCollision(DoorBlockEntity door, boolean top) {
+        return true;
+    }
+
+    /**
+     * Gets how opaque the door is, as far as it has opened: 1 opaque, 0 gone (1.12.2: AlphaTransform).
+     */
+    default float getAlpha(DoorBlockEntity door, float progress) {
+        return 1;
+    }
+
+    /**
      * Gets how the parts move while opening: progress 0 is closed and 1 open; closing plays it backwards.
      */
     List<PartAnimation> getAnimations(DoorBlockEntity door);

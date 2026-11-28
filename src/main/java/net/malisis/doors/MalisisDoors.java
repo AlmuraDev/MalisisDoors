@@ -13,6 +13,7 @@ import net.malisis.doors.registry.MDMenus;
 import net.malisis.doors.registry.MDRecipes;
 import net.malisis.doors.registry.MDItems;
 import net.malisis.doors.sound.DoorSounds;
+import net.malisis.doors.vanilla.VanillaDoorChunks;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -33,6 +34,7 @@ public final class MalisisDoors {
         MDRecipes.REGISTER.register(modBus);
         MDMenus.REGISTER.register(modBus);
         modBus.addListener(MDNetwork::register);
+        VanillaDoorChunks.register();
     }
 
     public static Identifier id(String path) {

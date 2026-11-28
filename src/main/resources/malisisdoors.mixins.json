@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.malisis.doors.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "DoorBlockMixin",
+    "FenceGateBlockMixin",
+    "TrapDoorBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

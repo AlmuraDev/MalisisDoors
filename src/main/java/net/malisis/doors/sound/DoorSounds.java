@@ -32,6 +32,8 @@ public final class DoorSounds {
     public static final String RUSTY_HATCH = "rusty_hatch";
     public static final String CARRIAGE_DOOR = "carriage_door";
     public static final String RUSTY_DOOR = "rustyDoor";
+    public static final String WOODEN_TRAPDOOR = "wooden_trapdoor";
+    public static final String IRON_TRAPDOOR = "iron_trapdoor";
 
     // The sound event names of 1.12.2's sounds.json
     private static final Supplier<SoundEvent> SLIDING_DOOR_SOUND = sound("slidingdooro");
@@ -54,6 +56,8 @@ public final class DoorSounds {
         SOUNDS.put(SILENT_DOOR, state -> null);
         SOUNDS.put(VANILLA_DOOR, state -> openedOrClosed(state, SoundEvents.WOODEN_DOOR_OPEN, SoundEvents.WOODEN_DOOR_CLOSE));
         SOUNDS.put(IRON_DOOR, state -> openedOrClosed(state, SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_DOOR_CLOSE));
+        SOUNDS.put(WOODEN_TRAPDOOR, state -> openedOrClosed(state, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundEvents.WOODEN_TRAPDOOR_CLOSE));
+        SOUNDS.put(IRON_TRAPDOOR, state -> openedOrClosed(state, SoundEvents.IRON_TRAPDOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE));
         SOUNDS.put(GLASS_DOOR, state -> state.isMoving() ? SLIDING_DOOR_SOUND.get() : null);
         SOUNDS.put(JAIL_DOOR, state -> state.isMoving() ? JAIL_DOOR_SOUND.get() : null);
         SOUNDS.put(PNEUMATIC_DOOR, state -> state == DoorState.OPENING ? SPACE_DOOR_OPEN.get() : state == DoorState.CLOSING ? SPACE_DOOR_CLOSE.get() : null);

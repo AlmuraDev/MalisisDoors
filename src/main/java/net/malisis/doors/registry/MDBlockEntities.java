@@ -2,10 +2,13 @@ package net.malisis.doors.registry;
 
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.malisis.doors.factory.DoorFactoryBlockEntity;
+import net.malisis.doors.vanilla.VanillaDoors;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -27,7 +30,11 @@ public final class MDBlockEntities {
 
     private MDBlockEntities() {}
 
+    /**
+     * The mod's animated blocks and the vanilla doors, trapdoors and fence gates it animates.
+     */
     private static Set<Block> doorBlocks() {
-        return MDBlocks.animatedBlocks().stream().map(DeferredHolder::get).collect(Collectors.toUnmodifiableSet());
+        return Stream.concat(MDBlocks.animatedBlocks().stream().map(DeferredHolder::get),
+            BuiltInRegistries.BLOCK.stream().filter(VanillaDoors::isAnimated)).collect(Collectors.toUnmodifiableSet());
     }
 }

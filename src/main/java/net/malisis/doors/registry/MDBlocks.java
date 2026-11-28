@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.malisis.doors.block.SaloonDoorBlock;
 import net.malisis.doors.block.SlidingTrapDoorBlock;
 import net.malisis.doors.movement.DoorMovements;
+import net.malisis.doors.movement.HitechDoorMovement;
 import net.malisis.doors.sound.DoorSounds;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
@@ -109,6 +110,12 @@ public final class MDBlocks {
 
     /** The large double doors: the vanilla door of their wood, stretched to 3x3. */
     public static final DeferredBlock<BigDoorBlock> BIG_DOOR_VANILLA = door3x3("vanilla", "oak", true);
+
+    // 1.12.2: hitechdoor (ModelDoor), opened by hand or redstone
+    public static final DeferredBlock<BigDoorBlock> HITECH_DOOR = animated("hitech_door", 4.0F, Material.IRON, properties -> new BigDoorBlock(
+        BigDoorBlock.Size.HITECH, new DoorDescriptor().setMovement(DoorMovements.HITECH_DOOR).setSound(DoorSounds.PNEUMATIC_DOOR)
+            .setOpeningTime(HitechDoorMovement.OPENING_TIME).setDoubleDoor(false),
+        IDoorBlock.DoorModel.OBJ, "hitech_door", "hitech_door", null, false, properties), false);
 
     // 1.12.2: rustyHatch (hand only, explosion proof)
     public static final DeferredBlock<RustyHatchBlock> RUSTY_HATCH = animated("rusty_hatch", 3.0F, Material.IRON,

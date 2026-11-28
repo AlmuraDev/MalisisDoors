@@ -19,6 +19,13 @@ public interface IMultiDoorBlock {
     VoxelShape getPartShape(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part);
 
     /**
+     * Gets what stops entities in one of the door's blocks: its shape, unless the door lets them through.
+     */
+    default VoxelShape getPartCollisionShape(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part) {
+        return getPartShape(level, origin, originState, part);
+    }
+
+    /**
      * Whether entities climb one of the door's blocks.
      */
     default boolean isPartLadder(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part) {

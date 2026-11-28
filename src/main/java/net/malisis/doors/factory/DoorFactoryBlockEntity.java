@@ -5,6 +5,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import net.malisis.doors.DoorDescriptor;
+import net.malisis.doors.MalisisDoors;
 import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.registry.MDBlockEntities;
@@ -12,7 +13,9 @@ import net.malisis.doors.registry.MDBlocks;
 import net.malisis.doors.registry.MDDataComponents;
 import net.malisis.doors.registry.MDDataComponents.CustomDoorMaterials;
 import net.malisis.doors.sound.DoorSounds;
+import net.malisis.doors.vanilla.VanillaDoors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -93,10 +96,14 @@ public class DoorFactoryBlockEntity extends BlockEntity implements Container, Me
 
     /**
      * Whether an item is a door the factory can modify: one of the mod's animated doors, gates, trapdoors and hatches, or a vanilla
-     * door (as in 1.12.2; its settings take effect once vanilla doors animate).
+     * door, trapdoor or fence gate (animated through mixins). Other mods' doors look like door blocks too, but aren't animated.
      */
     public static boolean isEditable(ItemStack itemStack) {
-        return itemStack.getItem() instanceof BlockItem blockItem && (blockItem.getBlock() instanceof IDoorBlock || blockItem.getBlock() instanceof DoorBlock);
+        if (!(itemStack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof IDoorBlock)) {
+            return false;
+        }
+        Block block = blockItem.getBlock();
+        return VanillaDoors.isAnimated(block) || BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(MalisisDoors.MOD_ID);
     }
 
     /**
