@@ -14,9 +14,11 @@ import net.malisis.doors.registry.MDRecipes;
 import net.malisis.doors.registry.MDItems;
 import net.malisis.doors.sound.DoorSounds;
 import net.malisis.doors.vanilla.VanillaDoorChunks;
+import net.malisis.doors.vanilla.VanillaDoorDrops;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.common.Mod;
 
 @Mod(MalisisDoors.MOD_ID)
@@ -25,6 +27,8 @@ public final class MalisisDoors {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public MalisisDoors(IEventBus modBus, ModContainer container) {
+        // Startup configs are read right away: whether vanilla doors animate is needed when blocks register
+        container.registerConfig(ModConfig.Type.STARTUP, MDConfig.SPEC);
         MDBlocks.REGISTER.register(modBus);
         MDItems.REGISTER.register(modBus);
         MDBlockEntities.REGISTER.register(modBus);
@@ -35,6 +39,7 @@ public final class MalisisDoors {
         MDMenus.REGISTER.register(modBus);
         modBus.addListener(MDNetwork::register);
         VanillaDoorChunks.register();
+        VanillaDoorDrops.register();
     }
 
     public static Identifier id(String path) {

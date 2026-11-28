@@ -80,6 +80,14 @@ Batch 8 (animated vanilla doors, trapdoors and fence gates):
   by hand too); the door factory modifies vanilla doors, trapdoors and gates
 - Doors placed before the mod, or by world generation, get their block entity when their chunk loads (`vanilla/VanillaDoorChunks`)
 
+Batch 9 (languages, config, settings on vanilla drops, custom door light):
+
+- de_de, fr_fr, ru_ru, zh_cn, es_ar and pt_br (1.12.2 bt_br) from the 1.12.2 .lang files, matched by their English text; strings
+  new in 26.3 fall back to English
+- Startup config `animateVanillaDoors` (1.12.2 `modifyVanillaDoors`), in config/malisisdoors-startup.toml
+- Vanilla doors, trapdoors and gates the factory changed drop with their settings (`vanilla/VanillaDoorDrops`)
+- A custom door glows like the brightest block it is made of (NeoForge auxiliary light, both halves)
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
@@ -88,10 +96,7 @@ Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `au
 - A 3D item icon for the hi-tech door (it uses its model's texture sheet for now; 1.12.2 drew the model)
 - A 3D item icon for the rusty handle (it shows the rusty iron texture for now; 1.12.2 had no icon for it)
 - A proper item icon for the reinforced door (it uses its model's texture sheet for now)
-- A custom door's light from its materials (1.12.2: lava made it glow), and its own item icon
-- A config to turn the vanilla animations off (1.12.2 `modifyVanillaDoors`)
-- Vanilla doors keep factory settings when broken (their loot tables don't copy `malisisdoors:door_settings`), and copper doors
-  keep them as they oxidize (the block changes, so the block entity is made again)
+- A custom door's own item icon
+- Copper doors keep factory settings as they oxidize (the block changes, so the block entity is made again)
 - Doors connecting to fences and panes (1.12.2 isSideSolid)
-- The other languages
 - Almura-4.0 world converter mapping (`MalisisDoorsConversion`)

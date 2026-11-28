@@ -1,10 +1,13 @@
 package net.malisis.doors.blockentity;
 
+import java.util.List;
+
 import javax.annotation.Nullable;
 
 import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.DoorState;
+import net.malisis.doors.block.CustomDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
@@ -38,6 +41,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 
 /**
  * An animated door, trapdoor or fence gate, on its (bottom) block (1.12.2: DoorTileEntity): its settings, where it is in its movement,
@@ -117,6 +121,30 @@ public class DoorBlockEntity extends BlockEntity {
         DoorDescriptor settings = components.get(MDDataComponents.DOOR_SETTINGS.get());
         if (settings != null) {
             descriptor = settings.copy();
+        }
+        updateLight();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        updateLight();
+    }
+
+    /**
+     * A custom door glows as much as the brightest block it is made of, both halves (1.12.2: lava made it glow).
+     */
+    private void updateLight() {
+        if (level == null || !(getBlockState().getBlock() instanceof CustomDoorBlock)) {
+            return;
+        }
+        int light = materials == null ? 0 : Math.max(materials.frame().getLightEmission(),
+            Math.max(materials.top().getLightEmission(), materials.bottom().getLightEmission()));
+        for (BlockPos pos : List.of(worldPosition, worldPosition.above())) {
+            AuxiliaryLightManager lights = level.getAuxLightManager(pos);
+            if (lights != null && lights.getLightAt(pos) != light) {
+                lights.setLightAt(pos, light);
+            }
         }
     }
 

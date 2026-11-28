@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.malisis.doors.DoorDescriptor;
+import net.malisis.doors.MDConfig;
 import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.block.CamoFenceGateBlock;
 import net.malisis.doors.block.IDoorBlock;
@@ -38,7 +39,7 @@ public final class VanillaDoors {
         if (block instanceof MalisisDoorBlock || block instanceof SlidingTrapDoorBlock || block instanceof CamoFenceGateBlock) {
             return false;
         }
-        if (!(block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock)) {
+        if (!(block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock) || !MDConfig.animateVanillaDoors()) {
             return false;
         }
         return ANIMATED.computeIfAbsent(block, b -> BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals("minecraft"));
