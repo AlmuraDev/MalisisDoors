@@ -47,7 +47,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>
  * In the door's own frame (facing south) the door stands at the south edge of its row of blocks, which runs along +X.
  */
-public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBlock, IDoorBlock {
+public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBlock, IDoorBlock, IMultiDoorBlock {
     /** The woods, in the order to match block ids against (dark oak before oak). */
     public static final List<String> WOODS = List.of("dark_oak", "oak", "spruce", "birch", "jungle", "acacia");
 
@@ -211,6 +211,14 @@ public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBl
             }
         }
         return cells;
+    }
+
+    @Override
+    public VoxelShape getPartShape(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part) {
+        // The cell's place in the door's frame: along the door (its facing's counter clockwise side) and up
+        Direction along = originState.getValue(FACING).getCounterClockWise();
+        int x = (part.getX() - origin.getX()) * along.getStepX() + (part.getZ() - origin.getZ()) * along.getStepZ();
+        return getCellShape(level, origin, x, part.getY() - origin.getY());
     }
 
     /**

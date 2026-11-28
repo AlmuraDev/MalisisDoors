@@ -26,7 +26,9 @@ public interface IDoorBlock {
         /** A fence gate's two halves, with the texture of the blocks around it. */
         FENCE_GATE,
         /** A 3x3 door's two leaves, one texture over the whole door. */
-        BIG_3X3
+        BIG_3X3,
+        /** The rusty hatch's OBJ model: its parts with their own textures, and rungs down its shaft. */
+        RUSTY_HATCH
     }
 
     /**

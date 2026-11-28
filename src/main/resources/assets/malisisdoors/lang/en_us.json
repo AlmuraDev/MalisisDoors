@@ -37,5 +37,8 @@
   "block.malisisdoors.big_door_iron_3x3": "Large Iron Double Doors",
   "block.malisisdoors.big_door_rusty_3x3": "Large Rusty Iron Double Doors",
   "block.malisisdoors.big_door_vanilla_3x3": "Large Double Doors",
-  "block.malisisdoors.door_part": "Big Door"
+  "block.malisisdoors.door_part": "Big Door",
+  "block.malisisdoors.rusty_hatch": "Rusty Hatch",
+  "block.malisisdoors.rusty_ladder": "Rusty Ladder",
+  "item.malisisdoors.rusty_handle": "Rusty Handle"
 }

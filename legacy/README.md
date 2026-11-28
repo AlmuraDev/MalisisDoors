@@ -32,16 +32,24 @@ Batch 3 (big doors):
 - Frame and wood are item components (`malisisdoors:frame`, `malisisdoors:door_wood`), copied to and from the door
 - Movements: `carriageDoor`, `door3x3`; sounds: `carriage_door`, `rustyDoor`
 
+Batch 4 (rusty hatch):
+
+- Rusty hatch (1.12.2 `rustyHatch`, now `rusty_hatch`) on door parts, with rungs up its shaft where there's a wall
+  behind; rusty handle (`rusty_handle`) and rusty ladder (`rusty_ladder`, a vanilla ladder with the hatch's rungs)
+- Movement: `rusty_hatch`
+- The ladder recipe changed to `A A / AAA / A A` (iron): 1.12.2's was the same as the reinforced door's
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
 ## To do
 
 - Movements: `vault_door`, `trap_door`, `rotating_split_door`, `sliding_4ways`, `rotating_4ways`, `rotate_around`,
-  `rotate_slide`, `rotate_place`, `rusty_hatch`, `vanishing_door`, `spinning_door`, `spinning_around_door`,
+  `rotate_slide`, `rotate_place`, `vanishing_door`, `spinning_door`, `spinning_around_door`,
   `double_slide_left/right`, `double_rotate_left/right`
 - Sounds: `wooden_trapdoor`, `iron_trapdoor`
-- Rusty hatch (a multi-block, on door_part), rusty handle and rusty ladder; hi-tech door
+- Hi-tech door
+- A 3D item icon for the rusty handle (it shows the rusty iron texture for now; 1.12.2 had no icon for it)
 - A proper item icon for the reinforced door (it uses its model's texture sheet for now)
 - Garage door, forcefield
 - Door factory, custom door, digicode (Strata screens); door items keeping their descriptor

@@ -1,6 +1,8 @@
 package net.malisis.doors.registry;
 
 import net.malisis.doors.MalisisDoors;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
@@ -8,6 +10,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public final class MDItems {
     public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(MalisisDoors.MOD_ID);
+
+    /** What the rusty hatch is made with (1.12.2: rustyHandle). */
+    public static final DeferredItem<Item> RUSTY_HANDLE = REGISTER.registerSimpleItem("rusty_handle");
 
     private MDItems() {}
 }

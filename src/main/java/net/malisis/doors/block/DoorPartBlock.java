@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
@@ -22,62 +24,67 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * One block of a big door other than the {@link BigDoorBlock} holding it. Its state says where that block is: its shape, use,
+ * One block of a big door or rusty hatch other than the block holding it ({@link IMultiDoorBlock}). Its state says where that block is: its shape, use,
  * redstone and breaking are the door's. It has no item and drops nothing (the door drops).
  */
 public class DoorPartBlock extends Block {
     private static final int RANGE = 4;
-    /** The offset to the door block along X and Z, plus 4; up and down along Y (the door block is below). */
+    /** The offset to the door block along X and Z, plus 4; along Y, the door block is below (or above when {@link #DOWN}). */
     public static final IntegerProperty DX = IntegerProperty.create("dx", 0, 2 * RANGE);
     public static final IntegerProperty DY = IntegerProperty.create("dy", 0, 5);
     public static final IntegerProperty DZ = IntegerProperty.create("dz", 0, 2 * RANGE);
+    /** Whether the part is below the door block (a rusty hatch's shaft going down). */
+    public static final BooleanProperty DOWN = BooleanProperty.create("down");
 
     public DoorPartBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(DX, RANGE).setValue(DY, 0).setValue(DZ, RANGE));
+        registerDefaultState(stateDefinition.any().setValue(DX, RANGE).setValue(DY, 0).setValue(DZ, RANGE).setValue(DOWN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DX, DY, DZ);
+        builder.add(DX, DY, DZ, DOWN);
     }
 
     /**
      * Gets the part's state pointing at a door block.
      */
     public static BlockState pointingAt(BlockState blockState, BlockPos part, BlockPos origin) {
+        int dy = part.getY() - origin.getY();
         return blockState.setValue(DX, part.getX() - origin.getX() + RANGE)
-            .setValue(DY, part.getY() - origin.getY())
-            .setValue(DZ, part.getZ() - origin.getZ() + RANGE);
+            .setValue(DY, Math.abs(dy))
+            .setValue(DZ, part.getZ() - origin.getZ() + RANGE)
+            .setValue(DOWN, dy < 0);
     }
 
     /**
      * Gets the door block a part points at.
      */
     public static BlockPos getOrigin(BlockPos part, BlockState blockState) {
-        return part.offset(-(blockState.getValue(DX) - RANGE), -blockState.getValue(DY), -(blockState.getValue(DZ) - RANGE));
+        int dy = blockState.getValue(DOWN) ? -blockState.getValue(DY) : blockState.getValue(DY);
+        return part.offset(-(blockState.getValue(DX) - RANGE), -dy, -(blockState.getValue(DZ) - RANGE));
     }
 
     /**
      * Gets the door block, if it is still there.
      */
     @Nullable
-    private static BigDoorBlock getDoor(BlockGetter level, BlockPos origin) {
-        return level.getBlockState(origin).getBlock() instanceof BigDoorBlock door ? door : null;
+    private static IMultiDoorBlock getDoor(BlockGetter level, BlockPos origin) {
+        return level.getBlockState(origin).getBlock() instanceof IMultiDoorBlock door ? door : null;
     }
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter level, BlockPos pos, CollisionContext context) {
         BlockPos origin = getOrigin(pos, blockState);
-        BigDoorBlock door = getDoor(level, origin);
-        if (door == null) {
-            return Shapes.block();
-        }
-        // The cell's place in the door's frame: along the door (its facing's counter clockwise side) and up
-        BlockState originState = level.getBlockState(origin);
-        var along = originState.getValue(BigDoorBlock.FACING).getCounterClockWise();
-        int x = (pos.getX() - origin.getX()) * along.getStepX() + (pos.getZ() - origin.getZ()) * along.getStepZ();
-        return door.getCellShape(level, origin, x, pos.getY() - origin.getY());
+        IMultiDoorBlock door = getDoor(level, origin);
+        return door != null ? door.getPartShape(level, origin, level.getBlockState(origin), pos) : Shapes.block();
+    }
+
+    @Override
+    public boolean isLadder(BlockState blockState, LevelReader level, BlockPos pos, LivingEntity entity) {
+        BlockPos origin = getOrigin(pos, blockState);
+        IMultiDoorBlock door = getDoor(level, origin);
+        return door != null && door.isPartLadder(level, origin, level.getBlockState(origin), pos);
     }
 
     @Override

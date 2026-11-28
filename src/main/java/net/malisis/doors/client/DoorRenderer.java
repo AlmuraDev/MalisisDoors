@@ -18,6 +18,9 @@ import net.malisis.doors.animation.PartAnimation;
 import net.malisis.doors.animation.Transform;
 import net.malisis.doors.block.BigDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
+import net.malisis.doors.block.RustyHatchBlock;
+import net.malisis.doors.movement.RustyHatchMovement;
+import net.minecraft.resources.Identifier;
 import net.malisis.doors.block.IDoorBlock.DoorModel;
 import net.malisis.doors.blockentity.DoorBlockEntity;
 import net.malisis.doors.movement.DoorParts;
@@ -43,6 +46,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -85,6 +89,8 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         public TextureAtlasSprite frame;
         /** Each part's place, by part name. */
         public final Map<String, Matrix4f> parts = new HashMap<>();
+        /** Where a rusty hatch's rungs are drawn. */
+        public final List<Matrix4f> rungs = new ArrayList<>();
     }
 
     @Override
@@ -134,6 +140,16 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         if (blockState.hasProperty(FenceGateBlock.IN_WALL) && blockState.getValue(FenceGateBlock.IN_WALL)) {
             base.translate(0, -IN_WALL_DROP, 0);
         }
+        state.rungs.clear();
+        if (blockState.getBlock() instanceof RustyHatchBlock && level != null) {
+            // The shaft's rungs: the model's ladder in each block that has them, placed like 1.12.2's rusty ladder
+            for (RustyHatchBlock.Cell cell : RustyHatchBlock.cells(blockState)) {
+                if (RustyHatchBlock.hasRungs(level, door.getBlockPos(), blockState, cell)) {
+                    state.rungs.add(new Matrix4f(base).translate(cell.x(), cell.y(), cell.z())
+                        .translate(0.5F, 0, 0.5F).rotateY((float) Math.toRadians(-90)).translate(-0.5F, 0, -0.5F).translate(-1, 0, 0));
+                }
+            }
+        }
         Transform modelTransform = door.getMovement().getModelTransform(door);
         if (modelTransform != null) {
             modelTransform.apply(base, 1);
@@ -160,6 +176,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
             case TRAPDOOR -> List.of(DoorParts.BOTTOM);
             case FENCE_GATE -> List.of(FenceGateMovement.LEFT, FenceGateMovement.RIGHT);
             case BIG_3X3 -> List.of(LEFT_LEAF, RIGHT_LEAF);
+            case RUSTY_HATCH -> List.of(RustyHatchMovement.DOOR, RustyHatchMovement.HANDLE, FRAME);
         };
     }
 
@@ -203,7 +220,12 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
     @Override
     public AABB getRenderBoundingBox(DoorBlockEntity door) {
         // Doors are two blocks high and some move a block or more out of their own; big doors are up to 4 wide and 5 high
-        return door.getBlockState().getBlock() instanceof BigDoorBlock ? new AABB(door.getBlockPos()).inflate(5, 0, 5).expandTowards(0, 5, 0)
+        Block block = door.getBlockState().getBlock();
+        if (block instanceof BigDoorBlock) {
+            return new AABB(door.getBlockPos()).inflate(5, 0, 5).expandTowards(0, 5, 0);
+        }
+        // A rusty hatch's shaft goes 2 blocks up or down
+        return block instanceof RustyHatchBlock ? new AABB(door.getBlockPos()).inflate(2, 3, 2)
             : new AABB(door.getBlockPos()).inflate(1, 0, 1).expandTowards(0, 2, 0);
     }
 
@@ -212,6 +234,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
         switch (state.model) {
             case PANELS -> submitPanels(state, poseStack, collector);
             case OBJ -> submitObj(state, poseStack, collector);
+            case RUSTY_HATCH -> submitRustyHatch(state, poseStack, collector);
             case TRAPDOOR -> submitPart(state, DoorParts.BOTTOM, poseStack, collector, sprite(state.textureName), 0xFFFFFFFF, state.lightCoords,
                 (pose, buffer, sprite, color, light) -> box(pose, buffer, sprite, color, light, state.slab));
             case FENCE_GATE -> {
@@ -337,6 +360,39 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
     //#end Door panels
 
     //#region OBJ models
+
+    private static final String FRAME = "Frame";
+    private static final String LADDER = "ladder";
+
+    /**
+     * The rusty hatch (1.12.2: RustyHatchRenderer): its frame looks like a furnace, the handle and rungs like rusty iron.
+     */
+    private void submitRustyHatch(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        if (state.objModel == null) {
+            return;
+        }
+        Map<String, List<ObjModel.Quad>> parts = getModel(state.objModel).parts();
+        TextureAtlasSprite handle = sprite("rusty_hatch_handle");
+        Map<String, TextureAtlasSprite> textures = Map.of(RustyHatchMovement.DOOR, sprite(state.textureName), RustyHatchMovement.HANDLE, handle,
+            FRAME, spriteCache.computeIfAbsent("minecraft:furnace_side",
+                p -> sprites.get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, Identifier.withDefaultNamespace("block/furnace_side")))));
+        textures.forEach((part, texture) -> submitPart(state, part, poseStack, collector, texture, 0xFFFFFFFF, state.lightCoords,
+            (pose, buffer, s, color, light) -> objQuads(pose, buffer, s, light, parts.getOrDefault(part, List.of()))));
+        List<ObjModel.Quad> ladder = parts.getOrDefault(LADDER, List.of());
+        for (Matrix4f rung : state.rungs) {
+            poseStack.pushPose();
+            poseStack.mulPose(rung);
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(handle.atlasLocation()),
+                (pose, buffer) -> objQuads(pose, buffer, handle, state.lightCoords, ladder));
+            poseStack.popPose();
+        }
+    }
+
+    private static void objQuads(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int light, List<ObjModel.Quad> quads) {
+        for (ObjModel.Quad quad : quads) {
+            objQuad(pose, buffer, sprite, light, quad.corners());
+        }
+    }
 
     private void submitObj(State state, PoseStack poseStack, SubmitNodeCollector collector) {
         if (state.objModel == null) {

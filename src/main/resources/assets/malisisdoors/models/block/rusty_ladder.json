@@ -1,0 +1,17 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "malisisdoors:block/rusty_hatch_handle",
+    "rung": "malisisdoors:block/rusty_hatch_handle"
+  },
+  "elements": [
+    { "from": [ 2, 3, 14 ], "to": [ 4, 4, 16 ], "faces": { "north": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "south": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "west": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "east": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "up": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "down": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" } } },
+    { "from": [ 12, 3, 14 ], "to": [ 14, 4, 16 ], "faces": { "north": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "south": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "west": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "east": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "up": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "down": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" } } },
+    { "from": [ 2, 3, 13 ], "to": [ 14, 4, 14 ], "faces": { "north": { "uv": [ 2, 0, 14, 2 ], "texture": "#rung" }, "south": { "uv": [ 2, 0, 14, 2 ], "texture": "#rung" }, "west": { "uv": [ 0, 0, 1, 2 ], "texture": "#rung" }, "east": { "uv": [ 0, 0, 1, 2 ], "texture": "#rung" }, "up": { "uv": [ 2, 0, 14, 1 ], "texture": "#rung" }, "down": { "uv": [ 2, 0, 14, 1 ], "texture": "#rung" } } }
+,
+    { "from": [ 2, 11, 14 ], "to": [ 4, 12, 16 ], "faces": { "north": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "south": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "west": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "east": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "up": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "down": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" } } },
+    { "from": [ 12, 11, 14 ], "to": [ 14, 12, 16 ], "faces": { "north": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "south": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "west": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "east": { "uv": [ 0, 0, 2, 2 ], "texture": "#rung" }, "up": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" }, "down": { "uv": [ 2, 0, 4, 2 ], "texture": "#rung" } } },
+    { "from": [ 2, 11, 13 ], "to": [ 14, 12, 14 ], "faces": { "north": { "uv": [ 2, 0, 14, 2 ], "texture": "#rung" }, "south": { "uv": [ 2, 0, 14, 2 ], "texture": "#rung" }, "west": { "uv": [ 0, 0, 1, 2 ], "texture": "#rung" }, "east": { "uv": [ 0, 0, 1, 2 ], "texture": "#rung" }, "up": { "uv": [ 2, 0, 14, 1 ], "texture": "#rung" }, "down": { "uv": [ 2, 0, 14, 1 ], "texture": "#rung" } } }
+
+  ]
+}

@@ -16,6 +16,8 @@ import net.malisis.doors.block.CamoFenceGateBlock;
 import net.malisis.doors.block.DoorPartBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.MalisisDoorBlock;
+import net.malisis.doors.block.RustyHatchBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.malisis.doors.block.SaloonDoorBlock;
 import net.malisis.doors.block.SlidingTrapDoorBlock;
 import net.malisis.doors.movement.DoorMovements;
@@ -103,6 +105,21 @@ public final class MDBlocks {
 
     /** The large double doors: the vanilla door of their wood, stretched to 3x3. */
     public static final DeferredBlock<BigDoorBlock> BIG_DOOR_VANILLA = door3x3("vanilla", "oak", true);
+
+    // 1.12.2: rustyHatch (hand only, explosion proof)
+    public static final DeferredBlock<RustyHatchBlock> RUSTY_HATCH = animated("rusty_hatch", 3.0F, Material.IRON,
+        properties -> new RustyHatchBlock(new DoorDescriptor().setMovement(DoorMovements.RUSTY_HATCH).setSound(DoorSounds.RUSTY_HATCH)
+            .setOpeningTime(60).setDoubleDoor(false), properties.explosionResistance(10000)), false);
+
+    // 1.12.2: rustyLadder, a ladder of iron rungs
+    public static final DeferredBlock<LadderBlock> RUSTY_LADDER = REGISTER.registerBlock("rusty_ladder", LadderBlock::new,
+        () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.LADDER).noOcclusion().requiresCorrectToolForDrops()
+            .pushReaction(PushReaction.POPPED));
+
+    static {
+        MDItems.REGISTER.registerItem("rusty_ladder", properties -> new BlockItem(RUSTY_LADDER.get(), properties),
+            () -> new Item.Properties().useBlockDescriptionPrefix());
+    }
 
     private MDBlocks() {}
 
