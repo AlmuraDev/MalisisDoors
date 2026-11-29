@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 
 /**
@@ -30,13 +31,27 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 public class ObjItemRenderer implements NoDataSpecialModelRenderer {
     private final String modelName;
     private final Optional<String> part;
-    private final TextureAtlasSprite sprite;
+    private final SpriteGetter sprites;
+    private final SpriteId spriteId;
+    private TextureAtlasSprite sprite;
     private ObjModel model;
 
-    private ObjItemRenderer(String modelName, Optional<String> part, TextureAtlasSprite sprite) {
+    private ObjItemRenderer(String modelName, Optional<String> part, SpriteGetter sprites, SpriteId spriteId) {
         this.modelName = modelName;
         this.part = part;
-        this.sprite = sprite;
+        this.sprites = sprites;
+        this.spriteId = spriteId;
+    }
+
+    /**
+     * The texture, looked up the first time it is drawn: item models are baked before the block atlas is stitched, and a
+     * lookup then fails with "Atlas not initialized" and leaves the item without a model (DoorRenderer looks up the same way).
+     */
+    private TextureAtlasSprite sprite() {
+        if (sprite == null) {
+            sprite = sprites.get(spriteId);
+        }
+        return sprite;
     }
 
     /**
@@ -52,6 +67,7 @@ public class ObjItemRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
+        TextureAtlasSprite sprite = sprite();
         parts().forEach((name, quads) -> collector.submitCustomGeometry(poseStack,
             // The hi-tech door's glass is half see-through
             name.startsWith("Glass") ? RenderTypes.entityTranslucent(sprite.atlasLocation()) : RenderTypes.entityCutout(sprite.atlasLocation()),
@@ -86,8 +102,8 @@ public class ObjItemRenderer implements NoDataSpecialModelRenderer {
 
         @Override
         public ObjItemRenderer bake(SpecialModelRenderer.BakingContext context) {
-            return new ObjItemRenderer(model, part,
-                context.sprites().get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, MalisisDoors.id("block/" + texture))));
+            return new ObjItemRenderer(model, part, context.sprites(),
+                new SpriteId(TextureAtlas.LOCATION_BLOCKS, MalisisDoors.id("block/" + texture)));
         }
     }
 }
