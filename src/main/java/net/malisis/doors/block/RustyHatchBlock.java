@@ -123,6 +123,18 @@ public class RustyHatchBlock extends HorizontalDirectionalBlock implements Entit
         return cells;
     }
 
+    @Override
+    public List<BlockPos> getPartPositions(BlockPos origin, BlockState originState) {
+        List<BlockPos> parts = new ArrayList<>();
+        for (Cell cell : cells(originState)) {
+            BlockPos pos = cellPos(origin, originState.getValue(FACING), cell);
+            if (!pos.equals(origin)) {
+                parts.add(pos);
+            }
+        }
+        return parts;
+    }
+
     public static BlockPos cellPos(BlockPos origin, Direction facing, Cell cell) {
         // The frame's +X is the facing's counter clockwise side, +Z the facing
         return origin.relative(facing.getCounterClockWise(), cell.x()).relative(facing, cell.z()).above(cell.y());

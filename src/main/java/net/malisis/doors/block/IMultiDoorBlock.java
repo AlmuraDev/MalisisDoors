@@ -1,7 +1,12 @@
 package net.malisis.doors.block;
 
+import java.util.List;
+
+import net.malisis.doors.registry.MDBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -23,6 +28,24 @@ public interface IMultiDoorBlock {
      */
     default VoxelShape getPartCollisionShape(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part) {
         return getPartShape(level, origin, originState, part);
+    }
+
+    /**
+     * Gets every block of the door but the door block itself.
+     */
+    List<BlockPos> getPartPositions(BlockPos origin, BlockState originState);
+
+    /**
+     * Puts back the door's missing parts, where nothing else is: a door converted from 1.12.2 (which reached past its block with chunk
+     * collision instead) has none.
+     */
+    default void restoreParts(Level level, BlockPos origin, BlockState originState) {
+        for (BlockPos part : getPartPositions(origin, originState)) {
+            BlockState partState = level.getBlockState(part);
+            if (level.isInsideBuildHeight(part.getY()) && !(partState.getBlock() instanceof DoorPartBlock) && partState.canBeReplaced()) {
+                level.setBlock(part, DoorPartBlock.pointingAt(MDBlocks.DOOR_PART.get().defaultBlockState(), part, origin), Block.UPDATE_ALL);
+            }
+        }
     }
 
     /**

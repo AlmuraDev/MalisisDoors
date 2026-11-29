@@ -224,6 +224,12 @@ public class BigDoorBlock extends HorizontalDirectionalBlock implements EntityBl
     }
 
     @Override
+    public List<BlockPos> getPartPositions(BlockPos origin, BlockState originState) {
+        List<BlockPos> cells = cells(origin, originState.getValue(FACING));
+        return cells.subList(1, cells.size());
+    }
+
+    @Override
     public VoxelShape getPartShape(BlockGetter level, BlockPos origin, BlockState originState, BlockPos part) {
         // The cell's place in the door's frame: along the door (its facing's counter clockwise side) and up
         Direction along = originState.getValue(FACING).getCounterClockWise();

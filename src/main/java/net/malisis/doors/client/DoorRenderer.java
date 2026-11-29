@@ -377,12 +377,12 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
     }
 
     /** The width of a custom door's frame (1.12.2: CustomDoorRenderer). */
-    private static final float CUSTOM_FRAME = 1 / 8F;
+    static final float CUSTOM_FRAME = 1 / 8F;
 
     /**
      * One half of a custom door's frame: the two sides, and the bottom or top bar.
      */
-    private static void customFrame(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, boolean top) {
+    static void customFrame(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, boolean top) {
         float y0 = top ? 1 : 0, y1 = y0 + 1, z0 = DOOR_WIDTH * 0.0025F, z1 = DOOR_WIDTH * 0.9975F;
         box(pose, buffer, sprite, color, light, new AABB(0, y0, z0, CUSTOM_FRAME, y1, z1));
         box(pose, buffer, sprite, color, light, new AABB(1 - CUSTOM_FRAME, y0, z0, 1, y1, z1));
@@ -617,7 +617,7 @@ public class DoorRenderer implements BlockEntityRenderer<DoorBlockEntity, DoorRe
     /**
      * A box with the texture mapped by position, like a block model's default UVs.
      */
-    private static void box(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, AABB box) {
+    static void box(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlasSprite sprite, int color, int light, AABB box) {
         float x0 = (float) box.minX, y0 = (float) box.minY, z0 = (float) box.minZ;
         float x1 = (float) box.maxX, y1 = (float) box.maxY, z1 = (float) box.maxZ;
         float[] north = area(sprite, 1 - x1, 1 - y1, 1 - x0, 1 - y0), south = area(sprite, x0, 1 - y1, x1, 1 - y0);

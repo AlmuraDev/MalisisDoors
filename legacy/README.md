@@ -95,10 +95,16 @@ Batch 10 (fences, copper doors, item icons):
 - Copper doors and trapdoors keep their block entity and factory settings as they oxidize or are waxed or scraped
 - The hi-tech door, reinforced door and rusty handle items are drawn as their 3D models (special renderer `malisisdoors:obj_door`)
 
+Batch 11 (custom door icon):
+
+- The custom door item is drawn as its door, with the textures and tints of its materials (special renderer
+  `malisisdoors:custom_door`; planks and glass without materials)
+- Big doors and the rusty hatch put back missing part blocks on their first tick (where nothing else is), for doors converted
+  from 1.12.2, which had none; the converter itself is Almura-4.0's `MalisisDoorsConversion`
+
 Block entity data keeps the 1.12.2 keys (`movement`, `sound`, `openingTime`, `autoCloseTime`, `redstoneBehavior`,
 `doubleDoor`, `proximityDetection`, `code`, `state`, `centered`), so the world converter only renames ids.
 
 ## To do
 
-- A custom door's own item icon, showing its materials
-- Almura-4.0 world converter mapping (`MalisisDoorsConversion`)
+- Test the Almura-4.0 world converter mapping (`MalisisDoorsConversion`, written) on a 3.5 world

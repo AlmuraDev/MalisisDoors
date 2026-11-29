@@ -1,6 +1,13 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "malisisdoors:item/custom_door"
+    "type": "minecraft:special",
+    "base": "malisisdoors:item/custom_door",
+    "model": { "type": "malisisdoors:custom_door" },
+    "transformation": {
+      "translation": [ 0.25, 0, 0.4531 ],
+      "left_rotation": [ 0, 0, 0, 1 ],
+      "scale": [ 0.5, 0.5, 0.5 ],
+      "right_rotation": [ 0, 0, 0, 1 ]
+    }
   }
 }

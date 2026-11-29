@@ -9,6 +9,7 @@ import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.DoorState;
 import net.malisis.doors.block.CustomDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
+import net.malisis.doors.block.IMultiDoorBlock;
 import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
 import net.malisis.doors.registry.MDBlockEntities;
@@ -424,11 +425,21 @@ public class DoorBlockEntity extends BlockEntity {
 
     //#region Ticking
 
+    /** Whether the door's parts were checked since it loaded. */
+    private boolean partsChecked;
+
     public static void serverTick(Level level, BlockPos pos, BlockState blockState, DoorBlockEntity door) {
         door.serverTick();
     }
 
     private void serverTick() {
+        if (!partsChecked) {
+            // A big door or hatch converted from 1.12.2 gets its parts on its first tick (not while its chunk loads)
+            partsChecked = true;
+            if (getBlockState().getBlock() instanceof IMultiDoorBlock multiDoor) {
+                multiDoor.restoreParts(level, worldPosition, getBlockState());
+            }
+        }
         long now = level.getGameTime();
         // A door loaded halfway through a movement, or whose block was changed: settle the block
         if (movementStart == Long.MIN_VALUE && state.isMoving()) {

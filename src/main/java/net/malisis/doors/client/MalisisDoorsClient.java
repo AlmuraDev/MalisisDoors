@@ -33,6 +33,7 @@ public final class MalisisDoorsClient {
 
     private static void registerItemRenderers(RegisterSpecialModelRendererEvent event) {
         event.register(MalisisDoors.id("obj_door"), ObjItemRenderer.Unbaked.MAP_CODEC);
+        event.register(MalisisDoors.id("custom_door"), CustomDoorItemRenderer.Unbaked.MAP_CODEC);
     }
 
     private static void registerSpriteSources(RegisterSpriteSourcesEvent event) {
