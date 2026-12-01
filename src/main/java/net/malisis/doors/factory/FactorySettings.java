@@ -58,7 +58,8 @@ public record FactorySettings(boolean create, String movement, String sound, int
         }
         if (movable) {
             descriptor.setDoubleDoor(doubleDoor);
-            if (!movement.isEmpty()) {
+            // Only a door's movements: the others need their own block's shape and parts
+            if (DoorMovements.isDoorMovement(movement)) {
                 descriptor.setMovement(movement);
             }
         }

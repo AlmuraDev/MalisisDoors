@@ -12,6 +12,7 @@ import net.malisis.doors.registry.MDBlockEntities;
 import net.malisis.doors.registry.MDBlocks;
 import net.malisis.doors.registry.MDDataComponents;
 import net.malisis.doors.registry.MDDataComponents.CustomDoorMaterials;
+import net.malisis.doors.movement.DoorMovements;
 import net.malisis.doors.sound.DoorSounds;
 import net.malisis.doors.vanilla.VanillaDoors;
 import net.minecraft.core.BlockPos;
@@ -135,7 +136,7 @@ public class DoorFactoryBlockEntity extends BlockEntity implements Container, Me
             if (items.getItem(BOTTOM).isEmpty()) {
                 return "gui.malisisdoors.door_factory.problem.no_bottom_material";
             }
-            if (settings.movement().isEmpty()) {
+            if (!DoorMovements.isDoorMovement(settings.movement())) {
                 return "gui.malisisdoors.door_factory.problem.no_movement";
             }
             if (settings.sound().isEmpty()) {
@@ -213,8 +214,9 @@ public class DoorFactoryBlockEntity extends BlockEntity implements Container, Me
         Block block = ((BlockItem) doors.getItem()).getBlock();
         DoorDescriptor defaults = getDefaultDescriptor(block);
         DoorDescriptor own = doors.getOrDefault(MDDataComponents.DOOR_SETTINGS.get(), defaults);
-        // Two-block doors (the mod's and vanilla's) can also take another movement and pairing
-        DoorDescriptor descriptor = settings.apply(own, block instanceof DoorBlock);
+        // Two-block doors that move as doors (the mod's and vanilla's, not the saloon or reinforced door) can also take another
+        // movement and pairing
+        DoorDescriptor descriptor = settings.apply(own, block instanceof DoorBlock && DoorMovements.isDoorMovement(defaults.getMovementId()));
         if (descriptor.equals(defaults)) {
             doors.remove(MDDataComponents.DOOR_SETTINGS.get());
         } else {

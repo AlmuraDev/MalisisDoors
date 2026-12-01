@@ -73,7 +73,8 @@ public final class DoorFactoryScreen {
 
         // An empty movement or sound keeps a modified door's own
         List<String> movements = new ArrayList<>(List.of(""));
-        movements.addAll(DoorMovements.ids());
+        // Only a two-block door's movements: the others belong to their own blocks
+        movements.addAll(DoorMovements.doorMovementIds());
         movement = factory.<String>comboBox(id -> text(id.isEmpty() ? "gui.malisisdoors.door_factory.own" : "door_movement.malisisdoors." + id));
         movement.setItems(movements);
         movement.select(Math.max(0, movements.indexOf(settings.movement())));

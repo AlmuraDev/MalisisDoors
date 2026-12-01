@@ -10,6 +10,7 @@ import net.malisis.doors.DoorState;
 import net.malisis.doors.block.CustomDoorBlock;
 import net.malisis.doors.block.IDoorBlock;
 import net.malisis.doors.block.IMultiDoorBlock;
+import net.malisis.doors.movement.DoorMovements;
 import net.malisis.doors.movement.DoorShapes;
 import net.malisis.doors.movement.IDoorMovement;
 import net.malisis.doors.registry.MDBlockEntities;
@@ -123,7 +124,21 @@ public class DoorBlockEntity extends BlockEntity {
         if (settings != null) {
             descriptor = settings.copy();
         }
+        checkMovement();
         updateLight();
+    }
+
+    /**
+     * A block only moves as it can: one the door factory once gave a movement that doesn't fit it (a trapdoor's on a door, a door's on
+     * the saloon door) goes back to its own.
+     */
+    private void checkMovement() {
+        if (getBlockState().getBlock() instanceof IDoorBlock block) {
+            String own = block.getDefaultDescriptor().getMovementId();
+            if (!DoorMovements.fits(own, descriptor.getMovementId())) {
+                descriptor.setMovement(own);
+            }
+        }
     }
 
     @Override
@@ -479,6 +494,7 @@ public class DoorBlockEntity extends BlockEntity {
         super.loadAdditional(input);
         DoorState oldState = state;
         descriptor.read(input);
+        checkMovement();
         DoorState newState = DoorState.byOrdinal(input.getIntOr("state", state.ordinal()));
         centered = input.getBooleanOr("centered", false);
         backward = input.getBooleanOr("backward", false);

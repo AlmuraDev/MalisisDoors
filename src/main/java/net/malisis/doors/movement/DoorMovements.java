@@ -1,6 +1,7 @@
 package net.malisis.doors.movement;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -91,5 +92,35 @@ public final class DoorMovements {
 
     public static Set<String> ids() {
         return MOVEMENTS.keySet();
+    }
+
+    /**
+     * The movements of a two-block door, the only doors the door factory gives another movement (1.12.2 left out its "special" ones).
+     * The others move their own block's shape and parts: trapdoors, gates, the saloon door and reinforced door, big doors, hatches.
+     */
+    private static final Set<String> DOOR_MOVEMENTS = Set.of(ROTATING_DOOR, SLIDING_DOOR, SLIDING_UP_DOOR, SLIDING_SPLIT_DOOR, CURTAIN,
+        ROTATING_SPLIT_DOOR, VAULT_DOOR, SLIDING_4WAYS, ROTATING_4WAYS, ROTATE_AROUND, ROTATE_SLIDE, ROTATE_PLACE, VANISHING_DOOR,
+        SPINNING_DOOR, SPINNING_AROUND_DOOR, DOUBLE_SLIDE_LEFT, DOUBLE_SLIDE_RIGHT, DOUBLE_ROTATE_LEFT, DOUBLE_ROTATE_RIGHT);
+
+    /**
+     * Whether a two-block door can be given a movement.
+     */
+    public static boolean isDoorMovement(String id) {
+        return DOOR_MOVEMENTS.contains(id);
+    }
+
+    /**
+     * Whether a block whose own movement is the first can move with the second: its own, or another door movement for a door that
+     * moves as a door.
+     */
+    public static boolean fits(String own, String movement) {
+        return movement.equals(own) || isDoorMovement(own) && isDoorMovement(movement);
+    }
+
+    /**
+     * The movements a two-block door can be given, in their usual order.
+     */
+    public static List<String> doorMovementIds() {
+        return MOVEMENTS.keySet().stream().filter(DOOR_MOVEMENTS::contains).toList();
     }
 }
