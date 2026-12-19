@@ -33,9 +33,11 @@ import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -77,20 +79,20 @@ public final class MDBlocks {
 
     // 1.12.2: saloon
     public static final DeferredBlock<MalisisDoorBlock> SALOON = animated("saloon", 2.5F, Material.WOOD,
-        properties -> new SaloonDoorBlock(setType("saloon", Material.WOOD), new DoorDescriptor().setMovement(DoorMovements.SALOON_DOOR)
+        properties -> new SaloonDoorBlock(setType(Material.WOOD), new DoorDescriptor().setMovement(DoorMovements.SALOON_DOOR)
             .setSound(DoorSounds.SILENT_DOOR).setOpeningTime(40), "saloon_door", "saloon_door", properties), true);
     // 1.12.2: verticalHatch (the reinforced door)
     public static final DeferredBlock<MalisisDoorBlock> VERTICAL_HATCH = animated("vertical_hatch", 3.5F, Material.IRON,
-        properties -> new MalisisDoorBlock(setType("vertical_hatch", Material.IRON), new DoorDescriptor().setMovement(DoorMovements.VERTICAL_HATCH)
+        properties -> new MalisisDoorBlock(setType(Material.IRON), new DoorDescriptor().setMovement(DoorMovements.VERTICAL_HATCH)
             .setSound(DoorSounds.RUSTY_HATCH).setOpeningTime(60).setDoubleDoor(false), "vertical_hatch", "vertical_hatch", properties), true);
     public static final DeferredBlock<SlidingTrapDoorBlock> SLIDING_TRAPDOOR = animated("sliding_trapdoor", 4.0F, Material.IRON,
-        properties -> new SlidingTrapDoorBlock(setType("sliding_trapdoor", Material.IRON), new DoorDescriptor()
+        properties -> new SlidingTrapDoorBlock(setType(Material.IRON), new DoorDescriptor()
             .setMovement(DoorMovements.SLIDING_TRAPDOOR).setSound(DoorSounds.PNEUMATIC_DOOR).setOpeningTime(12).setDoubleDoor(false),
             "sliding_trapdoor", properties), false);
     // 1.12.2: camoFenceGate
     public static final DeferredBlock<CamoFenceGateBlock> CAMO_FENCE_GATE = animated("camo_fence_gate", 2.0F, Material.WOOD,
         properties -> new CamoFenceGateBlock(new DoorDescriptor().setMovement(DoorMovements.FENCE_GATE).setSound(DoorSounds.FENCE_GATE),
-            "camo_fencegate", properties.sound(SoundType.WOOD).explosionResistance(5.0F)), false);
+            "camo_fencegate", properties.sound(BlockSoundSets.WOOD).explosionResistance(5.0F)), false);
 
     /** The other blocks of a big door (no item). */
     public static final DeferredBlock<DoorPartBlock> DOOR_PART = REGISTER.registerBlock("door_part", DoorPartBlock::new,
@@ -124,7 +126,7 @@ public final class MDBlocks {
 
     // 1.12.2: rustyLadder, a ladder of iron rungs
     public static final DeferredBlock<LadderBlock> RUSTY_LADDER = REGISTER.registerBlock("rusty_ladder", LadderBlock::new,
-        () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.LADDER).noOcclusion().requiresCorrectToolForDrops()
+        () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(BlockSoundSets.LADDER).noOcclusion().requiresCorrectToolForDrops()
             .pushReaction(PushReaction.POPPED));
 
     static {
@@ -139,17 +141,17 @@ public final class MDBlocks {
 
     // 1.12.2: forcefieldDoor, made with the forcefield controller (no item); it can't be broken, only taken down with the controller
     public static final DeferredBlock<ForcefieldBlock> FORCEFIELD = REGISTER.registerBlock("forcefield", ForcefieldBlock::new,
-        () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.ANVIL)
+        () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(BlockSoundSets.ANVIL)
             .noOcclusion().noLootTable().emissiveRendering(state -> true).pushReaction(PushReaction.IMMOVEABLE)
             .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
             .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos, box) -> false));
 
     // 1.12.2: customDoor, made in the door factory (its item comes from there)
     public static final DeferredBlock<CustomDoorBlock> CUSTOM_DOOR = animated("custom_door", 2.0F, Material.WOOD,
-        properties -> new CustomDoorBlock(setType("custom_door", Material.WOOD), new DoorDescriptor(), properties), true);
+        properties -> new CustomDoorBlock(setType(Material.WOOD), new DoorDescriptor(), properties), true);
 
     public static final DeferredBlock<DoorFactoryBlock> DOOR_FACTORY = REGISTER.registerBlock("door_factory", DoorFactoryBlock::new,
-        () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops());
+        () -> BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops());
 
     static {
         MDItems.REGISTER.registerItem("door_factory", properties -> new BlockItem(DOOR_FACTORY.get(), properties),
@@ -162,7 +164,7 @@ public final class MDBlocks {
         return animated(name, 5.0F, Material.WOOD, properties -> new BigDoorBlock(BigDoorBlock.Size.CARRIAGE,
             new DoorDescriptor().setMovement(DoorMovements.CARRIAGE_DOOR).setSound(DoorSounds.CARRIAGE_DOOR).setOpeningTime(20)
                 .setDoubleDoor(false).setRedstoneBehavior(RedstoneBehavior.HAND_ONLY),
-            IDoorBlock.DoorModel.OBJ, name, "big_door", null, false, properties.sound(SoundType.STONE).explosionResistance(10.0F)), false);
+            IDoorBlock.DoorModel.OBJ, name, "big_door", null, false, properties.sound(BlockSoundSets.STONE).explosionResistance(10.0F)), false);
     }
 
     /**
@@ -194,16 +196,16 @@ public final class MDBlocks {
      * What a door is made of (1.12.2: its Material): sounds, tools, and whether villagers open it.
      */
     private enum Material {
-        WOOD(SoundType.WOOD, MapColor.WOOD, true),
-        IRON(SoundType.METAL, MapColor.METAL, false),
-        PAPER(SoundType.WOOL, MapColor.WOOL, true),
-        CLOTH(SoundType.WOOL, MapColor.WOOL, false);
+        WOOD(BlockSoundSets.WOOD, MapColor.WOOD, true),
+        IRON(BlockSoundSets.METAL, MapColor.METAL, false),
+        PAPER(BlockSoundSets.WOOL, MapColor.WOOL, true),
+        CLOTH(BlockSoundSets.WOOL, MapColor.WOOL, false);
 
-        final SoundType soundType;
+        final ResourceKey<BlockSoundSet> soundType;
         final MapColor mapColor;
         final boolean openedByMobs;
 
-        Material(SoundType soundType, MapColor mapColor, boolean openedByMobs) {
+        Material(ResourceKey<BlockSoundSet> soundType, MapColor mapColor, boolean openedByMobs) {
             this.soundType = soundType;
             this.mapColor = mapColor;
             this.openedByMobs = openedByMobs;
@@ -218,7 +220,7 @@ public final class MDBlocks {
      * Registers a door drawn with door panels.
      */
     private static DeferredBlock<MalisisDoorBlock> door(String name, String texture, float hardness, Material material, Supplier<DoorDescriptor> descriptor) {
-        return animated(name, hardness, material, properties -> new MalisisDoorBlock(setType(name, material), descriptor.get(), texture, null, properties), true);
+        return animated(name, hardness, material, properties -> new MalisisDoorBlock(setType(material), descriptor.get(), texture, null, properties), true);
     }
 
     /**
@@ -239,8 +241,8 @@ public final class MDBlocks {
      * The block set type of a door: its material's sounds (the door's own come from its descriptor) and whether villagers and wind
      * charges open it.
      */
-    private static BlockSetType setType(String name, Material material) {
-        return new BlockSetType(MalisisDoors.MOD_ID + ":" + name, material.openedByMobs, material.openedByMobs, false,
+    private static BlockSetType setType(Material material) {
+        return new BlockSetType(material.openedByMobs, material.openedByMobs, false,
             BlockSetType.PressurePlateSensitivity.EVERYTHING, material.soundType,
             material.isMetal() ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_CLOSE,
             material.isMetal() ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.WOODEN_DOOR_OPEN,

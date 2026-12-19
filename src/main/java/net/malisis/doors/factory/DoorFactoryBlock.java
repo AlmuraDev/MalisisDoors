@@ -29,7 +29,7 @@ public class DoorFactoryBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof DoorFactoryBlockEntity factory) {
-            player.openMenu(factory, pos);
+            player.openMenu(factory);
         }
         return InteractionResult.SUCCESS;
     }

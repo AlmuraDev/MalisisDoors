@@ -35,13 +35,13 @@ public class DoorFactoryMenu extends AbstractContainerMenu {
         addSlot(new MaterialSlot(container, DoorFactoryBlockEntity.FRAME, 8, 18, true));
         addSlot(new MaterialSlot(container, DoorFactoryBlockEntity.TOP, 8, 36, false));
         addSlot(new MaterialSlot(container, DoorFactoryBlockEntity.BOTTOM, 8, 54, false));
-        addSlot(new Slot(container, DoorFactoryBlockEntity.EDIT, 98, 36) {
+        addSlot(new Slot(container, DoorFactoryBlockEntity.EDIT, 98, 36, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return DoorFactoryBlockEntity.isEditable(itemStack);
             }
         });
-        addSlot(new Slot(container, DoorFactoryBlockEntity.OUTPUT, 152, 36) {
+        addSlot(new Slot(container, DoorFactoryBlockEntity.OUTPUT, 152, 36, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 return false;
@@ -94,7 +94,7 @@ public class DoorFactoryMenu extends AbstractContainerMenu {
         private final boolean frame;
 
         MaterialSlot(Container container, int index, int x, int y, boolean frame) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.INPUT);
             this.frame = frame;
         }
 

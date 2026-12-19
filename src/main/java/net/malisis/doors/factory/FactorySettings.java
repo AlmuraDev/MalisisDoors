@@ -8,6 +8,7 @@ import net.malisis.doors.DoorDescriptor;
 import net.malisis.doors.DoorDescriptor.RedstoneBehavior;
 import net.malisis.doors.movement.DoorMovements;
 import net.malisis.doors.sound.DoorSounds;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -38,7 +39,7 @@ public record FactorySettings(boolean create, String movement, String sound, int
             Codec.STRING.fieldOf("code").forGetter(FactorySettings::code),
             Codec.STRING.fieldOf("wood").forGetter(FactorySettings::wood))
         .apply(instance, FactorySettings::new));
-    public static final StreamCodec<ByteBuf, FactorySettings> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, FactorySettings> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     /**
      * Gets the settings for a door: these, keeping the door's own movement or sound where they are left empty.

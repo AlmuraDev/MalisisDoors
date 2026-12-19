@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -51,7 +52,7 @@ public class DoorDescriptor {
             Codec.BOOL.optionalFieldOf("proximity_detection", false).forGetter(DoorDescriptor::hasProximityDetection),
             Codec.STRING.optionalFieldOf("code", "").forGetter(descriptor -> descriptor.code == null ? "" : descriptor.code))
         .apply(instance, DoorDescriptor::of));
-    public static final StreamCodec<ByteBuf, DoorDescriptor> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, DoorDescriptor> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     private String movementId = DoorMovements.ROTATING_DOOR;
     private String soundId = DoorSounds.VANILLA_DOOR;

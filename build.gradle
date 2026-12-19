@@ -34,10 +34,9 @@ configurations {
 dependencies {
     // Strata (client side) draws the door factory and digicode screens: compile against its API and Minecraft adapter, run with its jar
     compileOnly("org.inspirenxe:strata-api:${strata_version}")
-    compileOnly("org.inspirenxe:strata-minecraft-neoforge:${strata_version}") {
-        transitive = false
-    }
-    localRuntime("org.inspirenxe:strata-minecraft-neoforge:${strata_version}")
+    // Strata's Minecraft adapter for 26.4 isn't published yet, so it comes from libs/ (built from Strata-Minecraft mc/26.4)
+    compileOnly(files('libs/strata-minecraft-neoforge-26.4.jar'))
+    localRuntime(files('libs/strata-minecraft-neoforge-26.4.jar'))
 }
 
 neoForge {

@@ -26,8 +26,14 @@ public final class MDDataComponents {
     /**
      * The block a carriage or medieval door's frame is made of (1.12.2: the frame block in the item NBT).
      */
+    /**
+     * Block states by their network id.
+     */
+    private static final StreamCodec<ByteBuf, BlockState> BLOCK_STATE_STREAM_CODEC = ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY::byIdOrThrow,
+        Block.BLOCK_STATE_REGISTRY::getIdOrThrow);
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockState>> FRAME = REGISTER.registerComponentType("frame",
-        builder -> builder.persistent(BlockState.CODEC).networkSynchronized(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY)));
+        builder -> builder.persistent(BlockState.CODEC).networkSynchronized(BLOCK_STATE_STREAM_CODEC));
 
     /**
      * The wood a wooden 3x3 door is shown in (1.12.2: doorWood): oak, spruce, birch, jungle, acacia or dark_oak.
@@ -74,9 +80,9 @@ public final class MDDataComponents {
                 BlockState.CODEC.fieldOf("bottom").forGetter(CustomDoorMaterials::bottom))
             .apply(instance, CustomDoorMaterials::new));
         public static final StreamCodec<ByteBuf, CustomDoorMaterials> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), CustomDoorMaterials::frame,
-            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), CustomDoorMaterials::top,
-            ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY), CustomDoorMaterials::bottom,
+            BLOCK_STATE_STREAM_CODEC, CustomDoorMaterials::frame,
+            BLOCK_STATE_STREAM_CODEC, CustomDoorMaterials::top,
+            BLOCK_STATE_STREAM_CODEC, CustomDoorMaterials::bottom,
             CustomDoorMaterials::new);
     }
 
